@@ -23,7 +23,17 @@ from .agents import (
     load_application_profile,
 )
 from .application_dashboard import collect_application_records, export_application_dashboard
-from .benefits import NEEDS, build_packet, find_programs, get_program, render_markdown, write_packet
+from .benefits import (
+    NEEDS,
+    PROGRAMS,
+    build_form_packet,
+    build_packet,
+    find_programs,
+    get_program,
+    load_benefits_profile,
+    render_markdown,
+    write_packet,
+)
 from .application_history import (
     partition_previously_applied,
     previous_applied_entry_outcome,
@@ -2430,6 +2440,74 @@ def command_benefits(args: argparse.Namespace, root: Path) -> int:
     return 0
 
 
+def command_benefits_profile_init(args: argparse.Namespace, root: Path) -> int:
+    """Create a private household-profile template without overwriting reviewed answers."""
+    source = root / "config" / "benefits_profile.example.json"
+    target = args.output or (root / "data" / "benefits_profile.json")
+    if target.exists() and not args.force:
+        raise ValueError(f"Private benefits profile already exists: {target}")
+    write_json(target, read_json(source))
+    print(f"Created private benefits profile template: {target}")
+    print("Review every field and enable household-data consent before any form fill runs.")
+    return 0
+
+
+def command_benefits_fill(args: argparse.Namespace, root: Path) -> int:
+    """Plan or run an approval-gated browser fill of one benefit program's form.
+
+    The default is a dry run that writes the form packet, an approval receipt
+    template, and a fill_only plan. With --execute the receipt must be approved
+    for the exact packet hash, and the browser fills known fields and stops
+    before the final submit. --submit additionally requires a receipt approved
+    for fill_and_submit and no unresolved household answers.
+    """
+    get_program(args.program_id)
+    work_dir = args.work_dir or (root / "data" / "benefits")
+    approval = args.approval_file or (work_dir / "approvals" / f"{args.program_id}.json")
+    if args.execute:
+        # Execute the exact bytes the reviewer approved; rebuilding would change the hash.
+        packet_path = work_dir / "forms" / f"{args.program_id}.json"
+        if not packet_path.exists():
+            raise ValueError("No reviewed form packet exists. Run the dry run first.")
+    else:
+        profile = load_benefits_profile(args.profile)
+        packet_path = build_form_packet(args.program_id, profile, work_dir / "forms")
+    runner = BrowserUseRunner(packet_path)
+    if not args.execute and approval.exists() and read_json(approval).get("decision") == "pending":
+        # A rebuilt packet invalidates an unreviewed receipt; reviewer decisions are kept.
+        approval.unlink()
+    runner.write_approval_template(approval)
+    requested_action = "fill_and_submit" if args.submit else "fill_only"
+    plan = runner.plan(requested_action, approval)
+    plan_output = work_dir / "form_plans" / f"{args.program_id}.json"
+    plan_output.parent.mkdir(parents=True, exist_ok=True)
+    write_json(plan_output, plan.to_dict())
+    unresolved = list(runner.packet.get("unresolved_questions", []))
+    if unresolved:
+        print("Missing household answers: " + ", ".join(unresolved))
+    if not args.execute:
+        print(f"Benefits form dry run created: {plan_output}")
+        print(f"Approval receipt to review: {approval}")
+        print("Default action is fill_only: the browser fills known fields and stops before submit.")
+        print("No browser opened and no data was transmitted or submitted.")
+        return 0
+    runner.validate_execution(approval, requested_action)
+    result = runner.execute(
+        approval,
+        requested_action,
+        model=args.model,
+        max_steps=args.max_steps,
+    )
+    result_path = work_dir / "form_results" / f"{args.program_id}.json"
+    result_path.parent.mkdir(parents=True, exist_ok=True)
+    write_json(result_path, result)
+    print(
+        "Benefits form run completed. Confirm the agency's own receipt before relying on it: "
+        f"{result_path}"
+    )
+    return 0
+
+
 def _add_resume_option(parser: argparse.ArgumentParser) -> None:
     """Attach the shared optional resume flag to a subcommand parser."""
     parser.add_argument("--resume", type=Path, help="DOCX resume; read and redacted in memory only")
@@ -2739,6 +2817,36 @@ def build_parser() -> argparse.ArgumentParser:
     benefits_packet.add_argument("--county")
     benefits_packet.add_argument("--court-date", help="eviction hearing date, YYYY-MM-DD")
     benefits_packet.add_argument("--output-dir", type=Path)
+    benefits_profile_init = benefits_sub.add_parser(
+        "profile-init", help="create a private household profile template for form fills"
+    )
+    benefits_profile_init.add_argument("--output", type=Path)
+    benefits_profile_init.add_argument("--force", action="store_true")
+    benefits_profile_init.set_defaults(handler=command_benefits_profile_init)
+    benefits_fill = benefits_sub.add_parser(
+        "fill",
+        help="plan or run an approval-gated browser fill of one program's official form",
+    )
+    benefits_fill.add_argument("program_id", choices=[p.id for p in PROGRAMS])
+    benefits_fill.add_argument(
+        "--profile",
+        type=Path,
+        default=project_root() / "data" / "benefits_profile.json",
+        help="private household profile with form-fill consent",
+    )
+    benefits_fill.add_argument(
+        "--execute", action="store_true", help="open browser-use after receipt validation"
+    )
+    benefits_fill.add_argument(
+        "--submit",
+        action="store_true",
+        help="request fill_and_submit; requires a receipt approved for that exact action",
+    )
+    benefits_fill.add_argument("--approval-file", type=Path)
+    benefits_fill.add_argument("--work-dir", type=Path)
+    benefits_fill.add_argument("--model", default=os.environ.get("BROWSER_USE_MODEL", "gpt-4.1"))
+    benefits_fill.add_argument("--max-steps", type=int, default=40)
+    benefits_fill.set_defaults(handler=command_benefits_fill)
     benefits.set_defaults(handler=command_benefits)
     return parser
 

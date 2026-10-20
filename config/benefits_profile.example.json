@@ -1,0 +1,30 @@
+{
+  "contact": {
+    "first_name": "",
+    "last_name": "",
+    "date_of_birth": "",
+    "email": "",
+    "phone": "",
+    "street": "",
+    "city": "",
+    "state": "OR",
+    "zip": ""
+  },
+  "household": {
+    "size": null,
+    "members_notes": ""
+  },
+  "housing": {
+    "rent_amount": null,
+    "landlord_name": "",
+    "landlord_phone": ""
+  },
+  "income": {
+    "monthly_amount": null,
+    "sources_notes": ""
+  },
+  "upload_paths": [],
+  "consents": {
+    "use_household_data_for_benefit_forms": false
+  }
+}

@@ -5,6 +5,11 @@ counties in Oregon. Agencies decide eligibility; this module only gathers offici
 links, contacts, and document checklists so the candidate can apply themselves.
 Contact details, hours, and waiting-list status change; each entry records when it
 was last checked so the packet tells the reader to confirm by phone.
+
+The form-fill helpers turn a consent-gated household profile into an
+approval-gated browser packet that reuses the same BrowserUseRunner safety
+machinery as job applications: exact packet-hash approval receipts, domain
+scoping, fill-only default, and no submission without a human-approved receipt.
 """
 
 from __future__ import annotations
@@ -15,7 +20,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Iterable
 
-from .util import utc_now, write_json
+from .util import read_json, utc_now, write_json
 
 NEEDS = ("eviction", "housing", "food", "health", "utilities", "income", "childcare", "phone", "legal", "help")
 SERVICE_COUNTIES = ("gilliam", "morrow", "umatilla", "wheeler")
@@ -388,3 +393,132 @@ def write_packet(packet: dict[str, Any], output_dir: Path) -> tuple[Path, Path]:
     write_json(json_path, packet)
     markdown_path.write_text(render_markdown(packet), encoding="utf-8")
     return json_path, markdown_path
+
+
+BENEFITS_MANUAL_ONLY_TOPICS = (
+    "signature",
+    "legal_attestation",
+    "social_security_number",
+    "bank_account",
+    "login_credentials",
+    "unrecognized_or_ambiguous_question",
+)
+
+REQUIRED_HOUSEHOLD_FIELDS = (
+    "contact.first_name",
+    "contact.last_name",
+    "contact.date_of_birth",
+    "contact.street",
+    "contact.city",
+    "contact.state",
+    "contact.zip",
+    "contact.phone",
+    "contact.email",
+    "household.size",
+    "housing.rent_amount",
+)
+
+
+def load_benefits_profile(path: Path) -> dict[str, Any]:
+    """Load a private household profile and require explicit form-fill consent."""
+    profile = read_json(path)
+    if not isinstance(profile.get("contact"), dict):
+        raise ValueError("Benefits profile must contain a contact object.")
+    if not profile.get("consents", {}).get("use_household_data_for_benefit_forms", False):
+        raise ValueError(
+            "Benefits profile consent is disabled. Set "
+            "consents.use_household_data_for_benefit_forms to true after review."
+        )
+    return profile
+
+
+def _missing_household_fields(profile: dict[str, Any]) -> list[str]:
+    missing: list[str] = []
+    for dotted in REQUIRED_HOUSEHOLD_FIELDS:
+        node: Any = profile
+        for part in dotted.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        if node is None or (isinstance(node, str) and not node.strip()):
+            missing.append(dotted)
+    return missing
+
+
+def build_benefit_answer_catalog(profile: dict[str, Any]) -> dict[str, Any]:
+    """Map common benefit-form field families to truthful household profile values.
+
+    Sensitive entries such as signatures, attestations, and Social Security
+    numbers are always routed to a human. No answer is guessed from unrelated
+    profile data.
+    """
+    contact = profile.get("contact", {})
+    household = profile.get("household", {})
+    housing = profile.get("housing", {})
+    income = profile.get("income", {})
+    first = str(contact.get("first_name") or "").strip()
+    last = str(contact.get("last_name") or "").strip()
+    fields = {
+        "first_name": first,
+        "last_name": last,
+        "full_name": " ".join(part for part in (first, last) if part),
+        "email": contact.get("email", ""),
+        "phone": contact.get("phone", ""),
+        "date_of_birth": contact.get("date_of_birth", ""),
+        "street_address": contact.get("street", ""),
+        "city": contact.get("city", ""),
+        "state": contact.get("state", ""),
+        "zip": contact.get("zip", ""),
+        "household_size": household.get("size"),
+        "monthly_income": income.get("monthly_amount"),
+        "rent_amount": housing.get("rent_amount"),
+        "landlord_name": housing.get("landlord_name", ""),
+        "landlord_phone": housing.get("landlord_phone", ""),
+    }
+    return {
+        "known_fields": fields,
+        "supported_controls": ["text", "textarea", "select", "radio", "checkbox", "file_upload"],
+        "manual_only_topics": list(BENEFITS_MANUAL_ONLY_TOPICS),
+        "unknown_field_policy": "pause_and_request_human_answer",
+    }
+
+
+def build_form_packet(program_id: str, profile: dict[str, Any], packet_dir: Path) -> Path:
+    """Write one approval-gated browser-fill packet for a program's official form.
+
+    The packet reuses the BrowserUseRunner contract: the runner scopes the
+    allowed domain and binds approval receipts to packet["job"]["id"] and
+    packet["job"]["url"], so benefit packets carry that same shape. The default
+    action stays fill_only, which fills known fields and reports every remaining
+    control for a human. Nothing is submitted by this module.
+    """
+    program = get_program(program_id)
+    upload_paths = [str(raw) for raw in profile.get("upload_paths", []) if str(raw).strip()]
+    packet = {
+        "schema_version": 2,
+        "form_kind": "benefit_application",
+        "job": {
+            "id": program.id,
+            "title": f"{program.name} application",
+            "url": program.apply,
+            "location": "",
+        },
+        "candidate": {
+            "contact": dict(profile.get("contact", {})),
+            "household": dict(profile.get("household", {})),
+            "housing": dict(profile.get("housing", {})),
+            "income": dict(profile.get("income", {})),
+            "upload_paths": upload_paths,
+            "resume_path": "",
+            "resume_required": False,
+        },
+        "form_answer_catalog": build_benefit_answer_catalog(profile),
+        "benefit_program": program.to_dict(),
+        "unresolved_questions": _missing_household_fields(profile),
+        "review_required": True,
+        "approval": "pending",
+        "external_submission_performed": False,
+        "prepared_at": utc_now(),
+    }
+    packet_dir.mkdir(parents=True, exist_ok=True)
+    packet_path = packet_dir / f"{program.id}.json"
+    write_json(packet_path, packet)
+    return packet_path

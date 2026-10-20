@@ -196,7 +196,7 @@ class BrowserUseRunner:
         receipt = self._validate_approval(approval_path, requested_action)
         candidate = self.packet.get("candidate", {})
         resume_path = Path(str(candidate.get("resume_path") or ""))
-        if not resume_path.exists():
+        if candidate.get("resume_required", True) and not resume_path.exists():
             raise BrowserUseError("The approved packet's resume file is unavailable.")
         return receipt
 
@@ -263,19 +263,29 @@ Return a concise list of fields filled, unresolved questions, the final URL, and
         """Run browser-use only after exact packet/action approval is validated."""
         self.validate_execution(approval_path, requested_action)
         candidate = self.packet.get("candidate", {})
-        resume_path = Path(str(candidate.get("resume_path") or ""))
+        resume_value = str(candidate.get("resume_path") or "").strip()
+        resume_path = Path(resume_value) if resume_value else None
         try:
             from browser_use import Agent, BrowserProfile, ChatOpenAI, Tools
         except ImportError as exc:
             raise BrowserUseError(
                 "browser-use is not installed. Run scripts/install-agent-integrations.ps1 -BrowserUse."
             ) from exc
+        catalog = self.packet.get("form_answer_catalog")
+        if not isinstance(catalog, dict):
+            catalog = build_form_answer_catalog(candidate)
         secure_values = {
             key: str(value)
-            for key, value in build_form_answer_catalog(candidate)["known_fields"].items()
+            for key, value in catalog["known_fields"].items()
             if value not in (None, "")
         }
-        secure_values["resume_path"] = str(resume_path.resolve())
+        available_files: list[str] = []
+        if resume_path is not None and resume_path.exists():
+            secure_values["resume_path"] = str(resume_path.resolve())
+            available_files.append(str(resume_path.resolve()))
+        for raw_path in candidate.get("upload_paths", []):
+            if str(raw_path).strip():
+                available_files.append(str(Path(str(raw_path)).resolve()))
         profile = BrowserProfile(
             allowed_domains=[self.allowed_domain],
             headless=False,
@@ -290,7 +300,7 @@ Return a concise list of fields filled, unresolved questions, the final URL, and
             browser_profile=profile,
             tools=tools,
             sensitive_data={self.allowed_domain: secure_values},
-            available_file_paths=[str(resume_path.resolve())],
+            available_file_paths=available_files,
             max_actions_per_step=1,
             use_judge=True,
         )

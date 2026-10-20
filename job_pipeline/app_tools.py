@@ -11,9 +11,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .benefits import NEEDS, PROGRAMS, build_packet, find_programs, write_packet
+from .benefits import (
+    NEEDS,
+    PROGRAMS,
+    build_form_packet,
+    build_packet,
+    find_programs,
+    get_program,
+    load_benefits_profile,
+    write_packet,
+)
+from .integrations.browser_use_runner import BrowserUseRunner
 from .tool_broker import ToolContext, ToolPolicy, ToolResult, ToolSpec
-from .util import redact_secrets
+from .util import redact_secrets, write_json
 
 
 Runner = Callable[..., subprocess.CompletedProcess[str]]
@@ -171,6 +181,30 @@ class JobPipelineToolAdapter:
             packet["files"] = {"json": str(json_path), "markdown": str(markdown_path)}
             return ToolResult(data=packet, summary=f"Benefits checklist: {markdown_path.name}")
 
+        def plan_benefits_form(arguments: dict[str, Any], _context: ToolContext) -> ToolResult:
+            program_id = str(arguments["program_id"])
+            get_program(program_id)
+            profile = load_benefits_profile(
+                Path(str(arguments["profile_path"])).expanduser().resolve()
+            )
+            work_dir = self.project_root / "data" / "benefits"
+            packet_path = build_form_packet(program_id, profile, work_dir / "forms")
+            runner = BrowserUseRunner(packet_path)
+            approval = work_dir / "approvals" / f"{program_id}.json"
+            runner.write_approval_template(approval)
+            plan = runner.plan("fill_only", approval)
+            plan_output = work_dir / "form_plans" / f"{program_id}.json"
+            plan_output.parent.mkdir(parents=True, exist_ok=True)
+            write_json(plan_output, plan.to_dict())
+            return ToolResult(
+                data={
+                    **plan.to_dict(),
+                    "approval_template": str(approval),
+                    "unresolved_questions": list(runner.packet.get("unresolved_questions", [])),
+                },
+                summary=f"Benefits form plan ({program_id}): {plan.approval_status}",
+            )
+
         return (
             ToolSpec(
                 name="benefits.programs.find",
@@ -216,6 +250,26 @@ class JobPipelineToolAdapter:
                     "additionalProperties": False,
                 },
                 handler=prepare_benefits,
+            ),
+            ToolSpec(
+                name="benefits.form.plan",
+                description=(
+                    "Plan an approval-gated fill_only browser session for one benefit "
+                    "program's official form, using a consent-gated household profile. "
+                    "Writes the form packet, an approval receipt template, and a dry-run "
+                    "plan under data/benefits. This never opens a browser and never submits."
+                ),
+                policy=ToolPolicy.LOCAL_WRITE,
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "program_id": {"type": "string", "enum": [p.id for p in PROGRAMS]},
+                        "profile_path": {"type": "string", "minLength": 1, "maxLength": 1024},
+                    },
+                    "required": ["program_id", "profile_path"],
+                    "additionalProperties": False,
+                },
+                handler=plan_benefits_form,
             ),
             ToolSpec(
                 name="jobs.pipeline.run",
