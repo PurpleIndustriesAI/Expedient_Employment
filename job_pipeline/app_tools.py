@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from .benefits import NEEDS, PROGRAMS, build_packet, find_programs, write_packet
 from .tool_broker import ToolContext, ToolPolicy, ToolResult, ToolSpec
 from .util import redact_secrets
 
@@ -153,7 +154,69 @@ class JobPipelineToolAdapter:
             )
             return ToolResult(data=result.to_dict(), summary=f"Application draft: {result.status}")
 
+        def find_benefits(arguments: dict[str, Any], _context: ToolContext) -> ToolResult:
+            programs = find_programs(arguments.get("needs", ()), county=arguments.get("county", ""))
+            return ToolResult(
+                data=[program.to_dict() for program in programs],
+                summary=f"Benefit programs: {len(programs)} found",
+            )
+
+        def prepare_benefits(arguments: dict[str, Any], _context: ToolContext) -> ToolResult:
+            packet = build_packet(
+                arguments["program_ids"],
+                county=arguments.get("county", ""),
+                court_date=arguments.get("court_date", ""),
+            )
+            json_path, markdown_path = write_packet(packet, self.project_root / "data" / "benefits")
+            packet["files"] = {"json": str(json_path), "markdown": str(markdown_path)}
+            return ToolResult(data=packet, summary=f"Benefits checklist: {markdown_path.name}")
+
         return (
+            ToolSpec(
+                name="benefits.programs.find",
+                description=(
+                    "Find public-benefit programs (SNAP/EBT food, Section 8, OHP health, "
+                    "eviction prevention, rent and utility help, cash aid, legal aid) with "
+                    "official apply links, phones, hours, and document checklists. Read only."
+                ),
+                policy=ToolPolicy.READ,
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "needs": {
+                            "type": "array",
+                            "items": {"type": "string", "enum": list(NEEDS)},
+                            "maxItems": len(NEEDS),
+                        },
+                        "county": {"type": "string", "maxLength": 40},
+                    },
+                    "additionalProperties": False,
+                },
+                handler=find_benefits,
+            ),
+            ToolSpec(
+                name="benefits.checklist.prepare",
+                description=(
+                    "Write a local combined checklist for chosen benefit programs, flagging an "
+                    "eviction court date. Stores no personal identifiers and never submits."
+                ),
+                policy=ToolPolicy.LOCAL_WRITE,
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "program_ids": {
+                            "type": "array",
+                            "items": {"type": "string", "enum": [p.id for p in PROGRAMS]},
+                            "maxItems": len(PROGRAMS),
+                        },
+                        "county": {"type": "string", "maxLength": 40},
+                        "court_date": {"type": "string", "maxLength": 10},
+                    },
+                    "required": ["program_ids"],
+                    "additionalProperties": False,
+                },
+                handler=prepare_benefits,
+            ),
             ToolSpec(
                 name="jobs.pipeline.run",
                 description=(
