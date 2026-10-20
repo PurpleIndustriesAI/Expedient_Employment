@@ -25,6 +25,7 @@ from .agents import (
     _parse_posted_datetime,
 )
 from .application_dashboard import collect_application_records, export_application_dashboard
+from .benefits import NEEDS, build_packet, find_programs, get_program, render_markdown, write_packet
 from .application_history import (
     partition_previously_applied,
     previous_applied_entry_outcome,
@@ -2564,6 +2565,30 @@ def command_agent_demo(args: argparse.Namespace, root: Path) -> int:
     return 0
 
 
+def command_benefits(args: argparse.Namespace, root: Path) -> int:
+    """List, show, or prepare local checklists for public-benefit programs. Never submits."""
+    if args.benefits_command == "list":
+        programs = find_programs(args.need or (), county=args.county or "")
+        if args.json:
+            print(json.dumps([program.to_dict() for program in programs], indent=2))
+        else:
+            for program in programs:
+                print(f"{program.id:26} {program.name}  [{program.phones[0]}]")
+        return 0
+    if args.benefits_command == "show":
+        program = get_program(args.program_id)
+        packet = build_packet([program.id])
+        print(json.dumps(program.to_dict(), indent=2) if args.json else render_markdown(packet))
+        return 0
+    packet = build_packet(args.program_id, county=args.county or "", court_date=args.court_date or "")
+    json_path, markdown_path = write_packet(packet, args.output_dir or root / "data" / "benefits")
+    LOGGER.info("Benefits packet written: %s", json_path)
+    for warning in packet["warnings"]:
+        print(f"warning: {warning}")
+    print(f"Benefits checklist ready ({len(packet['programs'])} programs, status awaiting_review): {markdown_path}")
+    return 0
+
+
 def _add_resume_option(parser: argparse.ArgumentParser) -> None:
     """Attach the shared optional resume flag to a subcommand parser."""
     parser.add_argument("--resume", type=Path, help="DOCX resume; read and redacted in memory only")
@@ -2885,6 +2910,25 @@ def build_parser() -> argparse.ArgumentParser:
     agent_demo.add_argument("--resume", type=Path)
     agent_demo.set_defaults(handler=command_agent_demo)
 
+    benefits = sub.add_parser(
+        "benefits", help="find SNAP/EBT, Section 8, OHP, rent, and utility help; prepare checklists"
+    )
+    benefits_sub = benefits.add_subparsers(dest="benefits_command", required=True)
+    benefits_list = benefits_sub.add_parser("list", help="list programs, most urgent first")
+    benefits_list.add_argument("--need", action="append", choices=NEEDS)
+    benefits_list.add_argument("--county")
+    benefits_list.add_argument("--json", action="store_true")
+    benefits_show = benefits_sub.add_parser("show", help="show one program's checklist")
+    benefits_show.add_argument("program_id")
+    benefits_show.add_argument("--json", action="store_true")
+    benefits_packet = benefits_sub.add_parser(
+        "packet", help="write a combined local checklist; never submits anything"
+    )
+    benefits_packet.add_argument("program_id", nargs="+")
+    benefits_packet.add_argument("--county")
+    benefits_packet.add_argument("--court-date", help="eviction hearing date, YYYY-MM-DD")
+    benefits_packet.add_argument("--output-dir", type=Path)
+    benefits.set_defaults(handler=command_benefits)
     return parser
 
 
