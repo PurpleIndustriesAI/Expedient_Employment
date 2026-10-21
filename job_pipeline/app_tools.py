@@ -244,6 +244,8 @@ class JobPipelineToolAdapter:
                     "evidence": {"type": "array", "maxItems": 20, "items": {"type": "string", "minLength": 1, "maxLength": 2000}}},
                     "required": ["draft", "evidence"], "additionalProperties": False},
                 handler=lambda args, _ctx: ToolResult(data=check_draft(**args), summary="Draft checked. Personal claims still need review."),
+            ),
+            ToolSpec(
                 name="benefits.programs.find",
                 description=(
                     "Find public-benefit programs (SNAP/EBT food, Section 8, OHP health, "

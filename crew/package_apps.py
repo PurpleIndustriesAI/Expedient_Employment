@@ -31,7 +31,7 @@ def package(output, only_cli):
         if name == 'expedient-employment':
             shutil.copytree(SOURCE / 'job_pipeline', target / 'job_pipeline', ignore=ignore)
             (target / 'config').mkdir()
-            for filename in ('profile.json', 'searches.json', 'access_policy.json', 'agent_web_browser.json', 'job_schema.json', 'application_profile.example.json'):
+            for filename in ('profile.json', 'searches.json', 'access_policy.json', 'agent_web_browser.json', 'job_schema.json', 'application_profile.example.json', 'benefits_profile.example.json'):
                 shutil.copy2(SOURCE / 'config' / filename, target / 'config' / filename)
             shutil.copy2(SOURCE / 'LICENSE', target / 'LICENSE')
             shutil.copytree(only_cli / 'node_modules', target / 'only-cli-runtime/node_modules',
