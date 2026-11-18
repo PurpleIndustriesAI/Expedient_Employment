@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -101,7 +102,35 @@ CREATE TABLE IF NOT EXISTS tool_invocations (
 
 CREATE INDEX IF NOT EXISTS idx_tool_invocations_request
 ON tool_invocations(request_id, id);
+
+CREATE TABLE IF NOT EXISTS work_search (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    activity_date TEXT NOT NULL,
+    week_ending TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('direct_contact', 'other')),
+    employer TEXT NOT NULL DEFAULT '',
+    job_title TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL DEFAULT '',
+    contact_method TEXT NOT NULL DEFAULT '',
+    result TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    evidence TEXT NOT NULL DEFAULT '',
+    job_id TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    UNIQUE (kind, activity_date, employer, job_title, description)
+);
 """
+
+WORK_SEARCH_COLUMNS = (
+    "activity_date", "week_ending", "kind", "employer", "job_title", "location",
+    "contact_method", "result", "description", "evidence", "job_id",
+)
+
+
+def claim_week_ending(activity_date: str) -> str:
+    """Return the Saturday that ends the Oregon claim week (Sunday to Saturday)."""
+    day = date.fromisoformat(activity_date)
+    return (day + timedelta(days=(5 - day.weekday()) % 7)).isoformat()
 
 
 class JobStore:
@@ -398,9 +427,70 @@ class JobStore:
                 changed_at,
             ),
         )
+        if status == "applied" and previous != "applied":
+            # An application is a direct employer contact for the weekly claim.
+            job = self.connection.execute(
+                "SELECT title, company, location, url FROM jobs WHERE id=?", (job_id,)
+            ).fetchone()
+            extra = metadata or {}
+            self.add_work_search(
+                kind="direct_contact",
+                activity_date=str(extra.get("activity_date") or date.today().isoformat()),
+                employer=job["company"] if job else "",
+                job_title=job["title"] if job else "",
+                location=str(extra.get("location") or (job["location"] if job else "")),
+                contact_method=str(extra.get("contact_method") or "Online application"),
+                result=str(extra.get("result") or "Applied"),
+                evidence=str(extra.get("evidence") or (job["url"] if job else "")),
+                job_id=job_id,
+                commit=False,
+            )
         if commit:
             self.connection.commit()
         return True
+
+    def add_work_search(self, *, kind: str, activity_date: str, commit: bool = True, **fields: str) -> bool:
+        """Log one work search activity; duplicates of the same entry are ignored."""
+        values = {name: str(fields.get(name, "") or "").strip() for name in WORK_SEARCH_COLUMNS}
+        values.update(kind=kind, activity_date=activity_date, week_ending=claim_week_ending(activity_date))
+        if values["contact_method"]:
+            method = values["contact_method"].replace("sent from sent from", "sent from")
+            if method.endswith(", sent from"):
+                method = method[: -len(", sent from")].strip()
+            values["contact_method"] = method
+        if kind == "direct_contact" and not values["employer"]:
+            raise ValueError("A direct employer contact needs an employer name.")
+        if kind == "direct_contact":
+            title = values["job_title"].casefold()
+            existing = self.connection.execute(
+                "SELECT job_title FROM work_search WHERE kind='direct_contact' AND activity_date=? AND LOWER(employer)=LOWER(?)",
+                (activity_date, values["employer"]),
+            ).fetchall()
+            for (existing_title,) in existing:
+                old = str(existing_title or "").strip().casefold()
+                if (
+                    title in {"", "unconfirmed", "none", "n/a", "unknown"}
+                    or old == title
+                    or (old and title and (old.startswith(title) or title.startswith(old)))
+                ):
+                    return False
+        cursor = self.connection.execute(
+            f"INSERT OR IGNORE INTO work_search({', '.join(WORK_SEARCH_COLUMNS)}, created_at) "
+            f"VALUES ({', '.join('?' * len(WORK_SEARCH_COLUMNS))}, ?)",
+            (*(values[name] for name in WORK_SEARCH_COLUMNS), utc_now()),
+        )
+        if commit:
+            self.connection.commit()
+        return cursor.rowcount == 1
+
+    def work_search(self, week_ending: str | None = None) -> list[dict[str, Any]]:
+        """Return logged activities, oldest first, optionally for one claim week."""
+        sql = f"SELECT id, {', '.join(WORK_SEARCH_COLUMNS)}, created_at FROM work_search"
+        params: tuple[str, ...] = ()
+        if week_ending:
+            sql, params = sql + " WHERE week_ending=?", (week_ending,)
+        rows = self.connection.execute(sql + " ORDER BY activity_date, kind, id", params).fetchall()
+        return [dict(row) for row in rows]
 
     def application_state(self, job_id: str) -> dict[str, Any] | None:
         """Return the current lifecycle state for one job."""

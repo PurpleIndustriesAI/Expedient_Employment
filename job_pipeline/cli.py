@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import logging
 import os
@@ -86,7 +87,7 @@ from .role_scope import (
     partition_by_role_scope,
 )
 from .resume import ResumeError, extract_docx_text, redact_contact_details, resume_context, resume_terms
-from .storage import JobStore
+from .storage import WORK_SEARCH_COLUMNS, JobStore
 from .util import canonical_url, configure_logging, load_dotenv, normalize_term, read_json, stable_id, unique_preserving_order, utc_now, write_json, write_json_atomic
 from .webclaw import WebClawClient, WebClawError
 
@@ -480,6 +481,51 @@ def command_applications_report(args: argparse.Namespace, root: Path) -> int:
         f"Exported {summary['total']} applications: {html_path}, {csv_path}, and {json_path}"
     )
     return 0
+
+def command_worksearch(args: argparse.Namespace, root: Path) -> int:
+    """Log, list, or export Oregon weekly-claim work search activities."""
+    with JobStore(root / "data" / "jobs.sqlite3") as store:
+        if args.action == "add":
+            added = store.add_work_search(
+                kind=args.kind, activity_date=args.date, employer=args.employer,
+                job_title=args.title, location=args.location, contact_method=args.method,
+                result=args.result, description=args.description, evidence=args.evidence,
+            )
+            print("Logged." if added else "Already logged; nothing changed.")
+            return 0
+        rows = store.work_search(args.week)
+    if args.action == "list":
+        for row in rows:
+            what = f"{row['employer']} | {row['job_title']}" if row["kind"] == "direct_contact" else row["description"]
+            print(f"{row['week_ending']}  {row['activity_date']}  {row['kind']:<14} {what}")
+        direct = sum(row["kind"] == "direct_contact" for row in rows)
+        print(f"{len(rows)} activities, {direct} direct employer contacts.")
+        return 0
+    columns = ["id", *WORK_SEARCH_COLUMNS, "created_at"]
+    out_dir = root / "reports" / "benefits"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = out_dir / "work_search_log.csv"
+    with csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(rows)
+    try:
+        from openpyxl import Workbook  # optional; the CSV above needs only the standard library
+    except ImportError:
+        print(f"Exported {len(rows)} activities to {csv_path} (install openpyxl for .xlsx).")
+        return 0
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Work search"
+    sheet.append(columns)
+    for row in rows:
+        sheet.append([row[name] for name in columns])
+    sheet.freeze_panes = "A2"
+    xlsx_path = out_dir / "work_search_log.xlsx"
+    book.save(xlsx_path)
+    print(f"Exported {len(rows)} activities to {xlsx_path} and {csv_path}.")
+    return 0
+
 
 def _restore_registry_snapshot(path: Path, snapshot: bytes | None) -> None:
     """Restore the exact applied-registry bytes after a failed dashboard transaction."""
@@ -2593,6 +2639,20 @@ def build_parser() -> argparse.ArgumentParser:
         help="allow a reviewed correction that bypasses the normal lifecycle graph",
     )
     status.set_defaults(handler=command_status)
+
+    worksearch = sub.add_parser("worksearch", help="log, list, or export weekly-claim work search activities")
+    worksearch.add_argument("action", choices=("add", "list", "export"))
+    worksearch.add_argument("--kind", choices=("direct_contact", "other"), default="direct_contact")
+    worksearch.add_argument("--date", help="activity date, YYYY-MM-DD (local)")
+    worksearch.add_argument("--employer", default="")
+    worksearch.add_argument("--title", default="")
+    worksearch.add_argument("--location", default="")
+    worksearch.add_argument("--method", default="")
+    worksearch.add_argument("--result", default="")
+    worksearch.add_argument("--description", default="")
+    worksearch.add_argument("--evidence", default="")
+    worksearch.add_argument("--week", help="claim week ending Saturday, YYYY-MM-DD")
+    worksearch.set_defaults(handler=command_worksearch)
 
     applied_import = sub.add_parser(
         "applied-import", help="merge reviewed company/title rows into applied exclusions"
