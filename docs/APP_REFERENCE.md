@@ -6,7 +6,7 @@ This document explains every user action, the complete Python application functi
 
 Implementation was based on these upstream sources from `0xMassi/webclaw`:
 
-- `README.md`: install paths; CLI, REST, MCP, and SDK surfaces; local-first extraction; search and output formats.
+- `README.md`: install paths; CLI, REST, MCP, and SDK surfaces; on-device extraction; search and output formats.
 - `CLAUDE.md`: crate boundaries, provider chain, CLI examples, hard rules, and build/test expectations.
 - `crates/webclaw-cli/src/main.rs`: exact `search`, `--format json`, `--only-main-content`, `--stdin`, `--extract-json`, provider, model, and timeout flags.
 - `crates/webclaw-core/src/types.rs`: `ExtractionResult`, `Metadata`, `Content`, links, images, and `structured_data` JSON output.

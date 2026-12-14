@@ -1,6 +1,6 @@
 # AI Job Search Pipeline
 
-Local-first Python CLI with Paperclip orchestration and optional JobSpy, WebClaw, Resume-Matcher, and browser-use integration boundaries.
+Self-contained Python CLI with Paperclip orchestration and optional JobSpy, WebClaw, Resume-Matcher, and browser-use integration boundaries.
 
 ## Architecture
 

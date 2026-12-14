@@ -4,7 +4,7 @@
 [![Python](https://img.shields.io/badge/python-3.10%2B-15324a)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-cc8b19)](LICENSE)
 
-Expedient Employment is a local-first job research, ranking, application-drafting, and automation workspace. It combines a deterministic recruiting pipeline with a durable tool-using assistant, repeatable web workflows, and scheduled background runs.
+Expedient Employment is a self-contained job research, ranking, application-drafting, and automation workspace. It combines a deterministic recruiting pipeline with a durable tool-using assistant, repeatable web workflows, and scheduled background runs.
 
 The application prepares work for the user. It never submits an application, sends an employer-facing message, solves a challenge, or conceals automated traffic without an explicit action-specific approval path.
 

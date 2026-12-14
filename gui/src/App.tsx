@@ -80,7 +80,7 @@ export default function App() {
           })}
         </nav>
         <div className="hidden border-t border-slate-800 px-5 py-3 text-[10px] text-slate-600 lg:block">
-          job-hunting pipeline · local-first
+          job-hunting pipeline · runs on your machine
         </div>
       </aside>
 
