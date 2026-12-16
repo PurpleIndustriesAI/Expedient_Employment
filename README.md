@@ -1,10 +1,9 @@
 # Expedient Employment
 
-[![Tests](https://github.com/BarnsL/expedient-employment/actions/workflows/tests.yml/badge.svg)](https://github.com/BarnsL/expedient-employment/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-15324a)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-cc8b19)](LICENSE)
 
-Expedient Employment is a self-contained job research, ranking, application-drafting, and automation workspace. It combines a deterministic recruiting pipeline with a durable tool-using assistant, repeatable web workflows, and scheduled background runs.
+Expedient Employment is a job research, ranking, application-drafting, and automation workspace with configurable AI provider connectivity. It combines a deterministic recruiting pipeline with a durable tool-using assistant, repeatable web workflows, and scheduled background runs.
 
 The application prepares work for the user. It never submits an application, sends an employer-facing message, solves a challenge, or conceals automated traffic without an explicit action-specific approval path.
 
@@ -41,6 +40,10 @@ Release output contains:
 - `ExpedientEmployment-portable-2.0.0.zip`, a portable archive.
 
 The installer places the application under the current user's local programs directory and creates a Start Menu shortcut. It does not require administrator rights.
+
+## Release readiness
+
+The Windows packaging instructions below describe the existing build path, not a verified current release. macOS, Linux, Android and iOS/iPadOS packages require native build, installation, functional and security validation before publication. Run builds and verification directly on authorized development hosts, without GitHub Actions.
 
 ## Run from source
 
