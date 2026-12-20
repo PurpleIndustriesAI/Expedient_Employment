@@ -130,3 +130,7 @@ Third-party packages keep their own licenses. Optional AGPL software is a separa
 - Keep employer-facing actions under human approval.
 
 MIT License. See [LICENSE](LICENSE).
+
+## Resume quality reference
+
+[Resume evidence, ATS limits, verification and mind map](docs/RESUME_EVIDENCE.html).

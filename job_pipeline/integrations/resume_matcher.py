@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import mimetypes
 import uuid
 from dataclasses import dataclass, field
@@ -144,25 +145,35 @@ class ResumeMatcherClient:
             "/resumes/improve/preview",
             {"resume_id": resume_id, "job_id": job_id},
         )
-        ats = data.get("data", {}).get("ats_score")
+        payload = data.get("data") if isinstance(data, dict) else None
+        ats = payload.get("ats_score") if isinstance(payload, dict) else None
         if not isinstance(ats, dict):
             raise ResumeMatcherError("Resume-Matcher preview did not include ats_score.")
-        try:
-            score = float(ats.get("overall_score", 0))
-        except (TypeError, ValueError) as exc:
-            raise ResumeMatcherError("Resume-Matcher returned an invalid ATS score.") from exc
-        sub_scores = ats.get("sub_scores") if isinstance(ats.get("sub_scores"), dict) else {}
-        try:
-            projected_sub_scores = {str(key): float(value) for key, value in sub_scores.items()}
-        except (TypeError, ValueError) as exc:
-            raise ResumeMatcherError("Resume-Matcher returned invalid ATS sub-scores.") from exc
+
+        def validated_score(value: object) -> float:
+            # Missing or malformed evidence is not a zero, a perfect score or a result.
+            if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+                raise ResumeMatcherError("Resume-Matcher returned an invalid ATS score.")
+            try:
+                number = float(value)
+            except (OverflowError, ValueError) as exc:
+                raise ResumeMatcherError("Resume-Matcher returned an invalid ATS score.") from exc
+            if not math.isfinite(number) or not 0.0 <= number <= 100.0:
+                raise ResumeMatcherError("Resume-Matcher returned an invalid ATS score.")
+            return number
+
+        score = validated_score(ats.get("overall_score"))
+        sub_scores = ats.get("sub_scores", {})
+        if not isinstance(sub_scores, dict):
+            raise ResumeMatcherError("Resume-Matcher returned invalid ATS sub-scores.")
+        projected_sub_scores = {str(key): validated_score(value) for key, value in sub_scores.items()}
 
         def _strings(field_name: str) -> list[str]:
             values = ats.get(field_name, [])
             return [str(value) for value in values] if isinstance(values, list) else []
 
         return ATSAssessment(
-            overall_score=max(0.0, min(100.0, score)),
+            overall_score=score,
             sub_scores=projected_sub_scores,
             missing_keywords=_strings("missing_keywords"),
             injectable_keywords=_strings("injectable_keywords"),

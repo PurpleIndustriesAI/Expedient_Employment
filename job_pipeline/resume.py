@@ -45,11 +45,14 @@ def extract_docx_text(path: Path) -> str:
         for node in paragraph.iter():
             if node.tag == f"{WORD_NS}t" and node.text:
                 fragments.append(node.text)
+            elif node.tag in {f"{WORD_NS}br", f"{WORD_NS}cr"}:
+                fragments.append("\n")
             elif node.tag == f"{WORD_NS}tab":
                 fragments.append("\t")
-        line = normalize_space("".join(fragments))
-        if line and (not lines or line != lines[-1]):
-            lines.append(line)
+        for raw_line in "".join(fragments).splitlines():
+            line = normalize_space(raw_line)
+            if line:
+                lines.append(line)
     return "\n".join(lines)
 
 
@@ -102,6 +105,7 @@ def resume_terms(text: str) -> list[str]:
     found = [
         term
         for term in catalog
-        if any(alias in normalized for alias in aliases.get(term, (term.casefold(),)))
+        if any(re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", normalized)
+               for alias in aliases.get(term, (term.casefold(),)))
     ]
     return unique_preserving_order(found)
