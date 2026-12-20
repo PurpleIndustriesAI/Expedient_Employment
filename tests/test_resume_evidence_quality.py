@@ -35,3 +35,30 @@ class ResumeEvidenceTests(unittest.TestCase):
                     preview(payload)
         for value in (0, "72.5", 100):
             self.assertEqual(preview({"data": {"ats_score": {"overall_score": value}}}).overall_score, float(value))
+
+class GraphicPortfolioReviewTests(unittest.TestCase):
+    def plan(self, title):
+        from types import SimpleNamespace as Record
+        from job_pipeline.tailoring import build_tailoring_plan
+        return build_tailoring_plan(
+            Record(title=title), Record(matched_skills=["Illustrator"], matched_evidence=["Supported a team project."], gaps=[]),
+            {"injectable_keywords": ["Illustrator", "Senior Illustrator", "Illustrator certification", "Illustration"]},
+        )
+
+    def test_only_complete_skill_label_is_approved(self):
+        plan = self.plan("Senior Graphic Artist")
+        self.assertEqual(plan["priority_keywords_supported_by_resume"], ["Illustrator"])
+        self.assertEqual(plan["do_not_add_without_resume_evidence"],
+                         ["Senior Illustrator", "Illustrator certification", "Illustration"])
+        self.assertTrue(plan["required_human_review"])
+
+    def test_portfolio_is_separate_and_never_transmits_samples(self):
+        for title, family in (("Senior Graphic Artist", "graphic design"),
+                              ("Motion Designer", "motion"), ("Editorial Illustrator", "illustration")):
+            with self.subTest(title=title):
+                item = self.plan(title)["optional_portfolio_review"]
+                self.assertEqual(item["role_family"], family)
+                self.assertTrue(item["ats_document"])
+                self.assertEqual(item["samples_selected"], [])
+                self.assertIs(item["auto_attach"], False)
+        self.assertIsNone(self.plan("Graphics Driver Engineer")["optional_portfolio_review"])
