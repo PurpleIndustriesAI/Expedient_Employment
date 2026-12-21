@@ -9,7 +9,7 @@
 #define AppName "Expedient Employment"
 #define AppId "com.expedient.employment"
 #define AppPublisher "Expedient Employment contributors"
-#define AppURL "https://github.com/BarnsL/expedient-employment"
+#define AppURL "https://github.com/PurpleIndustriesAI/Expedient_Employment"
 #ifndef SourceDir
   #define SourceDir "..\gui\release\win-unpacked"
 #endif

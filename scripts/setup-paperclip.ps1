@@ -43,7 +43,7 @@ function Ensure-Agent {
     $agents = Invoke-PaperclipApi -Method 'GET' -Path "/companies/$CompanyId/agents"
     $agent = Find-ByName $agents $Name
     $bundleRoot = Join-Path $script:ProjectRoot "paperclip\agents\$BundleFolder"
-    $resumePath = if ($env:JOB_PIPELINE_RESUME) { $env:JOB_PIPELINE_RESUME } else { Join-Path $env:USERPROFILE 'Downloads\resume.docx' }
+    $resumePath = if ($env:JOB_PIPELINE_RESUME) { $env:JOB_PIPELINE_RESUME } else { Join-Path $env:USERPROFILE 'Downloads\synthetic_resume.docx' }
     $applicationProfile = Join-Path $script:ProjectRoot 'data\application_profile.json'
     $pythonPath = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
     $codexExe = Get-ChildItem -LiteralPath (Join-Path $script:ProjectRoot 'node_modules') -Recurse -Filter 'codex.exe' |

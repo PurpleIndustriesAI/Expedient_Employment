@@ -48,12 +48,12 @@ scripts/
 .\run.ps1 doctor
 .\run.ps1 demo
 .\run.ps1 test
-.\run.ps1 agent-demo --resume C:\path\resume.docx
-.\run.ps1 run --resume C:\path\resume.docx --max-jobs 30
-.\scripts\agent-run.cmd agent-a-find --resume C:\path\resume.docx
+.\run.ps1 agent-demo --resume C:\path\synthetic_resume.docx
+.\run.ps1 run --resume C:\path\synthetic_resume.docx --max-jobs 30
+.\scripts\agent-run.cmd agent-a-find --resume C:\path\synthetic_resume.docx
 .\scripts\agent-run.cmd agent-c-browser JOB_ID
 ```
 
 ## Verification
 
-Run `python -m unittest discover -s tests -v`, then `python -m job_pipeline demo` and `python -m job_pipeline agent-demo --resume C:\path\resume.docx`. Run `pip check` independently in `tools/jobspy-runtime` and `tools/browser-use-runtime`. Confirm that reports are generated, the recruiting role outranks the unrelated role, Agent C stops at `awaiting_review`, and an unapproved browser plan performs no external action. Paperclip provisioning must be idempotent, all agents must remain paused, and the adapter diagnostic must use the project-local Codex executable with bypass disabled.
+Run `python -m unittest discover -s tests -v`, then `python -m job_pipeline demo` and `python -m job_pipeline agent-demo --resume C:\path\synthetic_resume.docx`. Run `pip check` independently in `tools/jobspy-runtime` and `tools/browser-use-runtime`. Confirm that reports are generated, the recruiting role outranks the unrelated role, Agent C stops at `awaiting_review`, and an unapproved browser plan performs no external action. Paperclip provisioning must be idempotent, all agents must remain paused, and the adapter diagnostic must use the project-local Codex executable with bypass disabled.

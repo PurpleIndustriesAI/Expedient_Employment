@@ -41,7 +41,7 @@ function Invoke-PaperclipApi {
 }
 
 $hermesExe = Join-Path $script:ProjectRoot 'tools\hermes-runtime\Scripts\hermes.exe'
-$resumePath = if ($env:JOB_PIPELINE_RESUME) { $env:JOB_PIPELINE_RESUME } else { Join-Path $env:USERPROFILE 'Downloads\resume.docx' }
+$resumePath = if ($env:JOB_PIPELINE_RESUME) { $env:JOB_PIPELINE_RESUME } else { Join-Path $env:USERPROFILE 'Downloads\synthetic_resume.docx' }
 $applicationProfile = Join-Path $script:ProjectRoot 'data\application_profile.json'
 
 function Ensure-HermesAgent {

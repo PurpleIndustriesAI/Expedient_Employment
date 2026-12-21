@@ -47,6 +47,29 @@ export interface JobsResult {
   error?: string;
 }
 
+export interface RecruitmentRole {
+  id: string;
+  title: string;
+  company: string;
+}
+
+export interface RecruitmentCoverage extends RecruitmentRole {
+  role_fingerprint: string;
+  available: boolean;
+  fit_score: number | null;
+  skills_score: number | null;
+  matched_skills: string[];
+  stated_matched: string[];
+  stated_missing: string[];
+  stated_total: number | null;
+}
+
+export interface RecruitmentDraftResult {
+  status: 'awaiting_review' | 'needs_information' | 'cancelled' | 'busy';
+  unresolved_count: number;
+  submitted: false;
+}
+
 export type ApplicationOutcomeFlag = 'interview' | 'denied' | 'not_selected';
 
 export interface ApplicationRecord {
@@ -257,6 +280,9 @@ interface Api {
   searchSpawn(args: SearchArgs): Promise<{ code: number | null; output: string }>;
   onSearchLog(cb: (p: SearchLogPayload) => void): () => void;
   jobsRead(): Promise<JobsResult>;
+  recruitmentRoles(): Promise<RecruitmentRole[]>;
+  recruitmentCoverage(jobId: string): Promise<RecruitmentCoverage>;
+  recruitmentPrepare(jobId: string, fingerprint: string): Promise<RecruitmentDraftResult>;
   reportOpen(): Promise<{ ok: boolean; error?: string | null; path?: string }>;
   applicationsRead(): Promise<ApplicationDashboardResult>;
   applicationsRefresh(): Promise<{ code: number | null; output: string }>;
@@ -403,6 +429,13 @@ export const api: Api = {
     window.api ? window.api.onSearchLog(cb) : (() => { void cb; return () => {}; }),
   jobsRead: () =>
     window.api ? window.api.jobsRead() : Promise.resolve({ exists: true, rows: DEMO_JOBS }),
+  recruitmentRoles: () => window.api ? window.api.recruitmentRoles() : Promise.resolve([]),
+  recruitmentCoverage: (jobId) => window.api
+    ? window.api.recruitmentCoverage(jobId)
+    : Promise.reject(Error('Desktop app required.')),
+  recruitmentPrepare: (jobId, fingerprint) => window.api
+    ? window.api.recruitmentPrepare(jobId, fingerprint)
+    : Promise.reject(Error('Desktop app required.')),
   reportOpen: () =>
     window.api
       ? window.api.reportOpen()

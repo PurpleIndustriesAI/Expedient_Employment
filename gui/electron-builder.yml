@@ -34,8 +34,14 @@ extraResources:
   - from: ../config
     to: pipeline/config
     filter:
-      - "*.json"
-      - "!*.local.json"
+      - "access_policy.json"
+      - "agent_web_browser.json"
+      - "application_profile.example.json"
+      - "benefits_profile.example.json"
+      - "job_schema.json"
+      - "searches.json"
+  - from: ../config/profile.template.json
+    to: pipeline/config/profile.template.json
   - from: ../docs
     to: pipeline/docs
     filter:

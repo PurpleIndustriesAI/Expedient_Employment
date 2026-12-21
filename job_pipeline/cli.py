@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 
 from .agents import (
     ApplicationAgent,
+    ApplicationDraft,
     MatchAnalysis,
     MatchAnalystAgent,
     RecruiterAgent,
@@ -106,9 +107,18 @@ def project_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
+def reviewed_profile_path(root: Path) -> Path:
+    """Prefer the owner's existing profile without writing or migrating it."""
+    profile = root / "config" / "profile.json"
+    if profile.is_file():
+        return profile
+    template = root / "config" / "profile.template.json"
+    return template if template.is_file() else profile
+
+
 def load_profile(root: Path) -> dict[str, Any]:
-    """Load the curated, contact-free candidate profile."""
-    profile = read_json(root / "config" / "profile.json")
+    """Load the curated profile or documented blank template."""
+    profile = read_json(reviewed_profile_path(root))
     weights = profile.get("scoring", {}).get("weights", {})
     if abs(sum(float(value) for value in weights.values()) - 1.0) > 0.001:
         raise ValueError("Scoring weights in config/profile.json must sum to 1.0.")
@@ -2216,8 +2226,13 @@ def command_agent_b(args: argparse.Namespace, root: Path) -> int:
     return 0
 
 
-def command_agent_c(args: argparse.Namespace, root: Path) -> int:
-    """Agent C: consume one verified Agent B handoff and prepare a private packet."""
+def prepare_selected_application(
+    args: argparse.Namespace, root: Path, *, expected_role: str = "", expected_resume: str = "",
+) -> ApplicationDraft:
+    """Same private packet writer for the explicit CLI and native owner selection."""
+    from .recruitment_review import fingerprint, role_fingerprint, selected_resume, validated_job_id
+
+    validated_job_id(args.job_id)
     review_path = args.agent_b_review or (root / "data" / "agent_b_reviews.json")
     review_payload = read_json(review_path)
     with JobStore(_agent_database(args, root)) as store:
@@ -2229,6 +2244,12 @@ def command_agent_c(args: argparse.Namespace, root: Path) -> int:
         )
         if already_applied:
             raise ValueError("Agent C stopped because this role is already in the lifecycle exclusion registry.")
+        if expected_role and (role_fingerprint(job) != expected_role or not expected_resume):
+            raise ValueError("Stored role changed. Review the selected role again.")
+        if expected_role and (store.application_state(job.id) or {}).get("status") not in {
+            "new", "saved", "ready_to_apply",
+        }:
+            raise ValueError("This application has advanced. Existing state was not changed.")
         analysis_data, handoff = validate_agent_c_handoff(
             review_payload,
             job,
@@ -2238,22 +2259,51 @@ def command_agent_c(args: argparse.Namespace, root: Path) -> int:
         application_profile = load_application_profile(args.application_profile)
         owner_profile = root / "config" / "profile.json"
         approved_match = score_job(job, load_profile(root)) if owner_profile.is_file() else None
-        draft = ApplicationAgent().prepare(
-            job,
-            analysis,
-            application_profile,
-            args.resume,
-            root / "data" / "application_packets",
-            handoff=handoff,
-            approved_match=approved_match,
-        )
+        operation = ""
+        prior_packet = None
+        packet_path = root / "data" / "application_packets" / f"{job.id}.json"
+        if expected_resume:
+            selected, actual = selected_resume(args.resume)
+            if actual != expected_resume:
+                raise ValueError("The selected résumé changed. Choose it again.")
+            operation = fingerprint({
+                "role": expected_role, "resume": actual, "selection": str(selected),
+                "handoff": handoff["handoff_sha256"], "application_profile": application_profile,
+                "approved_match": approved_match.to_dict() if approved_match else None,
+            })
+            if packet_path.exists():
+                prior_packet = read_json(packet_path)
+
+        if (
+            operation and isinstance(prior_packet, dict)
+            and prior_packet.get("operation_id") == operation
+            and prior_packet.get("selected_resume_sha256") == expected_resume
+            and prior_packet.get("review_required") is True
+            and prior_packet.get("external_submission_performed") is False
+        ):
+            # A previous attempt may have saved the packet before updating lifecycle.
+            # Reconcile known state rather than regenerating or replaying an action.
+            unresolved = list(prior_packet.get("unresolved_questions") or ())
+            draft = ApplicationDraft(
+                "needs_information" if unresolved else "awaiting_review", str(packet_path),
+                [], unresolved, [], str(prior_packet.get("prepared_at", "")),
+            )
+            prior_events = store.application_events(job.id)
+            if prior_events and prior_events[-1]["metadata"].get("draft_operation_id") == operation:
+                return draft
+        else:
+            draft = ApplicationAgent().prepare(
+                job, analysis, application_profile, args.resume, packet_path.parent,
+                handoff=handoff, approved_match=approved_match, operation_id=operation,
+                selected_resume_sha256=expected_resume,
+            )
         target_state = "saved" if draft.status == "needs_information" else "ready_to_apply"
         lifecycle_note = (
             "Agent C packet is incomplete; reviewed answers are still required."
             if target_state == "saved"
             else "Agent C prepared a packet from a verified Agent B handoff; human approval is required."
         )
-        _transition_application(
+        transitioned = _transition_application(
             store,
             root,
             job,
@@ -2263,8 +2313,17 @@ def command_agent_c(args: argparse.Namespace, root: Path) -> int:
             metadata={
                 "handoff_sha256": handoff["handoff_sha256"],
                 "packet_status": draft.status,
+                "draft_operation_id": operation,
             },
         )
+        if not transitioned:
+            raise ValueError("The draft file was saved but its lifecycle state could not be verified. Retry the same selection to reconcile.")
+        return draft
+
+
+def command_agent_c(args: argparse.Namespace, root: Path) -> int:
+    """Prepare one explicitly selected private application packet."""
+    draft = prepare_selected_application(args, root)
     print(f"Agent C packet status: {draft.status}. Packet: {draft.packet_path}")
     if draft.unresolved_questions:
         print("Missing reviewed answers: " + ", ".join(draft.unresolved_questions))

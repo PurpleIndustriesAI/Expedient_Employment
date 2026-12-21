@@ -26,7 +26,7 @@ from job_pipeline.util import stable_id
 REPORT_DIR = ROOT / "reports"
 DATA_DIR = ROOT / "data"
 RESUME_PATH = Path(
-    os.environ.get("JOB_PIPELINE_RESUME", str(ROOT / "private" / "resume.docx"))
+    os.environ.get("JOB_PIPELINE_RESUME", str(ROOT / "private" / "synthetic_resume.docx"))
 ).expanduser()
 PROFILE_PATH = ROOT / "config" / "profile.json"
 RUN_DATE = "2026-07-22"

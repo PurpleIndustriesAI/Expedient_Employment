@@ -2,6 +2,7 @@
 const {
   app,
   BrowserWindow,
+  dialog,
   ipcMain,
   safeStorage,
   session,
@@ -11,6 +12,8 @@ const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const { spawn } = require('child_process');
+const { pathToFileURL } = require('node:url');
+const { bindRecruitmentControls } = require('./recruitment-controls.cjs');
 const {
   isAllowedWebviewUrl,
   validateApplicationIdentity,
@@ -216,6 +219,13 @@ async function controlRequest(method, requestPath, payload) {
   return controlService.request(method, requestPath, payload);
 }
 
+bindRecruitmentControls({
+  ipcMain, dialog, getMainWindow: () => mainWindow, request: controlRequest,
+  viewUrl: process.env.ELECTRON_DEV === '1'
+    ? 'http://localhost:7100/'
+    : pathToFileURL(path.join(GUI_ROOT, 'dist', 'index.html')).href,
+});
+
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -388,10 +398,9 @@ ipcMain.handle('doctor', async () => {
 });
 
 ipcMain.handle('services', async () => {
-  const [awb, paperclip, resumeMatcher] = await Promise.all([
+  const [awb, paperclip] = await Promise.all([
     httpGetJson('http://127.0.0.1:7896/health'),
     httpGetJson('http://127.0.0.1:3100/api/health'),
-    httpGetJson('http://127.0.0.1:3000/'),
   ]);
   return {
     awb: {
@@ -405,8 +414,8 @@ ipcMain.handle('services', async () => {
       raw: paperclip.error || paperclip.status,
     },
     resumeMatcher: {
-      up: resumeMatcher.ok,
-      raw: resumeMatcher.error || resumeMatcher.status,
+      up: false,
+      raw: 'External ATS service not used',
     },
   };
 });
@@ -531,6 +540,12 @@ ipcMain.handle('config:read', async (_e, name) => {
       const text = fs.readFileSync(p, 'utf8');
       return { exists: true, text, path: p };
     } catch (err) {
+      if (err.code === 'ENOENT' && name === 'profile.json') {
+        const template = readJsonSafe(path.join('config', 'profile.template.json'));
+        if (template.exists && !template.error) {
+          return { exists: true, text: JSON.stringify(template.data, null, 2) + '\\n', path: p };
+        }
+      }
       if (err.code === 'ENOENT') return { exists: false, text: '', path: p };
       throw err;
     }

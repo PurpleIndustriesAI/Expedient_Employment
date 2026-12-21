@@ -21,7 +21,7 @@ The application prepares work for the user. It never submits an application, sen
 
 ## Safety model
 
-**Recruitment limits:** Match and draft use owner reviewed evidence. External ATS upload,
+**Recruitment limits:** Open **Résumé evidence** to see documented skill coverage for a stored role or choose **Prepare Draft**. A native file picker and role confirmation produce a private local draft, not an application. Match and draft use owner reviewed evidence. External ATS upload,
 model based grade changes, and live model controlled application browser actions are unavailable.
 The assistant can explain public results and approved image inputs, but it cannot use evidence
 to invoke tools. Keep sensitive files out of ordinary chat. See the
@@ -59,7 +59,7 @@ Requirements:
 - Python 3.10 or newer
 - Node.js 20 or newer
 - PowerShell on Windows
-- No external ATS service is required for deterministic résumé matching
+- No external ATS service is required for deterministic résumé matching. Set up or review the candidate profile before scoring.
 
 ```powershell
 pip install -e .

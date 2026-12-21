@@ -1,0 +1,26 @@
+{
+  "candidate": {
+    "name": "",
+    "location": "",
+    "summary": "",
+    "years_experience": 0,
+    "target_roles": [],
+    "preferred_locations": [],
+    "accepted_work_modes": [],
+    "skills": [],
+    "responsibility_keywords": [],
+    "evidence": [],
+    "exclude_title_terms": []
+  },
+  "scoring": {
+    "weights": {
+      "title": 0.25,
+      "skills": 0.35,
+      "experience": 0.20,
+      "location": 0.10,
+      "responsibilities": 0.10
+    },
+    "strong_fit_threshold": 72
+  },
+  "source": {"profile_kind": "blank_template"}
+}

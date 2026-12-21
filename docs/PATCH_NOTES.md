@@ -14,6 +14,12 @@ status: Source review
 
 **Status:** Source review. No installer, release, or deployment is part of this change.
 
+### Owner selected recruitment
+
+* The desktop **Résumé evidence** view now runs fit and documented skill coverage against a selected stored role without sending a résumé anywhere. It reports an unknown ratio if structured skill requirements are absent. It is not an employer ATS grade.
+* **Prepare Draft** asks for a local DOCX in the native picker and confirms the selected role and filename. It reuses the existing Agent C packet writer and current Agent B handoff. Role or file changes require a fresh confirmation. Repeating the same still valid selection reconciles a local packet if the first response was interrupted; it does not repeat an outside action.
+* The packaged profile remains a blank template, outside the path used by existing private profiles. The candidate source has a blank default and synthetic fixtures. Packaging now refuses an unpinned Electron Builder. No binary was built, signed, or tested on a native desktop.
+
 ### What changed
 
 * Job listings no longer let model replies replace the captured role identity, requirements, or fit score. The app retains visible employer application rules, including a stated no AI policy. Known hidden markup is filtered; detection is not the trust boundary.
@@ -23,9 +29,9 @@ status: Source review
 
 ### Verification
 
-* Eight synthetic regressions passed against the source: ingress, Word extraction, unsupported document modes, match scoring, private packets, ATS transport, application dry run and assistant tool restrictions.
-* Python on Linux: 180 passed, 1 skipped and the same 6 environment failures as the baseline. Four were Windows browser token path fixtures, one required DNS, and one required Windows PowerShell.
-* Electron boundary tests on Linux: 19 passed of 20 on both baseline and candidate. The remaining test expects Windows child path formatting. Main script syntax passed. No native installer, desktop UI render, employer request, real ATS provider or cross platform release was tested.
+* Eight boundary regressions and five owner workflow regressions passed against the source: ingress, Word extraction, unsupported document modes, match scoring, private packets, ATS transport, application dry run and assistant tool restrictions.
+* Python on Linux: 187 passed, 1 skipped and the same 6 environment failures as the baseline. Four were Windows browser token path fixtures, one required DNS, and one required Windows PowerShell.
+* Electron boundary tests on Linux: 22 passed of 23 on the candidate, including three new native boundary simulations. The baseline passed 19 of 20. The remaining test expects Windows child path formatting. Main script syntax passed. No native installer, desktop UI render, employer request, real ATS provider or cross platform release was tested.
 
 ### Before deploying
 

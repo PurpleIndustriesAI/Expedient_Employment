@@ -28,7 +28,7 @@ browser-use = ["browser-use[core]==0.13.8; python_version >= '3.11'"]
 ai-job-pipeline = "job_pipeline.cli:main"
 
 [project.urls]
-Source = "https://github.com/BarnsL/expedient-employment"
+Source = "https://github.com/PurpleIndustriesAI/Expedient_Employment"
 WebClaw = "https://github.com/0xMassi/webclaw"
 Paperclip = "https://github.com/paperclipai/paperclip"
 JobSpy = "https://github.com/speedyapply/JobSpy"

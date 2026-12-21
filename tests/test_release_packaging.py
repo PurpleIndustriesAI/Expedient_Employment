@@ -113,6 +113,31 @@ class ReleasePackagingTests(unittest.TestCase):
         ):
             self.assertTrue(_included(required, only_cli_filters), required)
 
+    def test_packaged_candidate_profile_is_blank_and_other_config_is_allowlisted(self) -> None:
+        resources = _resources()
+        template = resources["../config/profile.template.json"]
+        self.assertEqual(template["to"], "pipeline/config/profile.template.json")
+        config = resources["../config"]["filter"]
+        for private_name in ("profile.json", "application_profile.json", "benefits_profile.json", "secret.json"):
+            self.assertFalse(_included(private_name, config), private_name)
+        self.assertTrue(_included("application_profile.example.json", config))
+        profile = json.loads((ROOT / "config/profile.template.json").read_text())
+        self.assertEqual(profile, json.loads((ROOT / "config/profile.json").read_text()))
+        fixture = json.loads((ROOT / "tests/fixtures/sample_profile.json").read_text())
+        self.assertEqual(fixture["source"], {"profile_kind": "synthetic_fixture"})
+        candidate = profile["candidate"]
+        for field_name in ("name", "location", "summary", "target_roles", "skills", "evidence"):
+            self.assertFalse(candidate[field_name], field_name)
+        self.assertEqual(profile["source"], {"profile_kind": "blank_template"})
+        self.assertAlmostEqual(sum(profile["scoring"]["weights"].values()), 1.0)
+
+    def test_release_scripts_do_not_run_an_unpinned_builder(self) -> None:
+        for name in ("build-posix.sh", "build-windows.ps1"):
+            text = (ROOT / "packaging" / name).read_text()
+            self.assertIn("verify-builder.cjs", text)
+            self.assertNotIn("npx --yes", text)
+            self.assertLess(text.index("verify-builder.cjs"), text.index("npm ci"))
+
     def test_windows_timezone_runtime_resources_remain(self) -> None:
         resource = _resources()["../python-runtime"]
         self.assertEqual(resource["to"], "pipeline/python-runtime")

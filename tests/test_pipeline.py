@@ -1853,7 +1853,7 @@ class PipelineTests(unittest.TestCase):
             }}}
 
         with tempfile.TemporaryDirectory() as temp:
-            resume = Path(temp) / "resume.docx"
+            resume = Path(temp) / "synthetic_resume.docx"
             resume.write_bytes(b"test resume")
             client = ResumeMatcherClient(transport=transport)
             self.assertTrue(client.health())
@@ -1897,7 +1897,8 @@ class PipelineTests(unittest.TestCase):
             with JobStore(database) as store:
                 store.upsert_job(job)
                 store.upsert_match(score_job(job, self.profile))
-            discovery = ROOT / "data" / "agent_a_discovery.json"
+            write_json(temp_path / "config/profile.json", self.profile)
+            discovery = temp_path / "data" / "agent_a_discovery.json"
             prior_discovery = discovery.read_text(encoding="utf-8") if discovery.exists() else None
             write_json(discovery, {
                 "locations": [],
@@ -1921,7 +1922,7 @@ class PipelineTests(unittest.TestCase):
             )
             try:
                 with patch("job_pipeline.integrations.resume_matcher.urlopen") as transport:
-                    self.assertEqual(command_agent_b(args, ROOT), 0)
+                    self.assertEqual(command_agent_b(args, temp_path), 0)
                     transport.assert_not_called()
             finally:
                 if prior_discovery is None:

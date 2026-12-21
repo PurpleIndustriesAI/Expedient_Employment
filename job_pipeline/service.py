@@ -21,6 +21,7 @@ from urllib.parse import unquote, urlsplit
 from .app_tools import JobPipelineToolAdapter
 from .assistant import ConversationService, OpenAICompatibleProvider
 from .integrations.only_cli import OnlyCliAdapter
+from .recruitment_review import OwnerRecruitmentReview
 from .scheduler import Recurrence, ScheduleService
 from .tool_broker import ToolBroker
 from .util import redact_secrets
@@ -86,14 +87,22 @@ class ControlApplication:
         assistant: ConversationService,
         scheduler: ScheduleService,
         broker: ToolBroker,
+        recruitment: OwnerRecruitmentReview | None = None,
     ):
         self.assistant = assistant
         self.scheduler = scheduler
         self.broker = broker
+        self.recruitment = recruitment
 
     def get(self, path: str) -> tuple[int, Any]:
         if path == "/v1/health":
             return 200, {"ok": True, "service": "expedient-control", "schema_version": 1}
+        if self.recruitment is not None:
+            if path == "/v1/owner-recruitment/roles":
+                return 200, self.recruitment.roles()
+            coverage = re.fullmatch(r"/v1/owner-recruitment/roles/([A-Za-z0-9_-]{8,80})", path)
+            if coverage:
+                return 200, self.recruitment.coverage(coverage.group(1))
         if path == "/v1/providers":
             return 200, self.assistant.providers()
         provider_match = re.fullmatch(r"/v1/providers/([^/]+)/models", path)
@@ -122,6 +131,8 @@ class ControlApplication:
         raise KeyError(path)
 
     def post(self, path: str, payload: Mapping[str, Any]) -> tuple[int, Any]:
+        if path == "/v1/owner-recruitment/prepare" and self.recruitment is not None:
+            return 200, self.recruitment.prepare(payload)
         if path == "/v1/conversations":
             value = self.assistant.create_conversation(
                 str(payload.get("provider", "")),
@@ -385,7 +396,7 @@ def build_default_runtime(project_root: Path, data_root: Path) -> ControlRuntime
     workflow = WorkflowRunner(broker, data_root / "workflows.sqlite3")
     scheduler = ScheduleService(data_root / "schedules.sqlite3", workflow, broker)
     return ControlRuntime(
-        application=ControlApplication(assistant, scheduler, broker),
+        application=ControlApplication(assistant, scheduler, broker, OwnerRecruitmentReview(project_root)),
         assistant=assistant,
         scheduler=scheduler,
         workflow=workflow,

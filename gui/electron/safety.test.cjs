@@ -46,14 +46,14 @@ test('pipeline arguments preserve strict freshness and hard top-ten cap', () => 
     locations: ['San Francisco, California', 'San Jose, California'],
     freshHours: 24,
     resultsWanted: 6,
-    resumePath: 'C:\\Users\\candidate\\resume.docx',
+    resumePath: 'C:\\fixtures\\synthetic_resume.docx',
   });
   assert.equal(built.args.filter((value) => value === '--location').length, 2);
   assert.equal(built.args[built.args.indexOf('--fresh-hours') + 1], '24');
   assert.equal(built.args[built.args.indexOf('--max-results') + 1], '10');
   assert.equal(
     built.args[built.args.indexOf('--resume') + 1],
-    'C:\\Users\\candidate\\resume.docx',
+    'C:\\fixtures\\synthetic_resume.docx',
   );
 });
 

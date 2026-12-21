@@ -141,18 +141,9 @@ export default function Dashboard() {
           }
         />
         <ServiceTile
-          title="Resume-Matcher"
-          subtitle={services?.resumeMatcher.up ? 'online (:3000)' : 'offline (:3000)'}
-          up={services ? services.resumeMatcher.up : null}
-          action={
-            services && !services.resumeMatcher.up
-              ? {
-                  label: engineBusy === 'resume-matcher' ? 'Starting…' : 'Engine Start',
-                  busy: engineBusy === 'resume-matcher',
-                  onClick: () => startService('resume-matcher'),
-                }
-              : undefined
-          }
+          title="Résumé evidence"
+          subtitle="Use the evidence page for documented skill coverage and private drafts. No external ATS service."
+          up={null}
         />
         <Card className="border-slate-800 bg-slate-900/60">
           <CardHeader className="pb-2">

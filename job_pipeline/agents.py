@@ -15,7 +15,7 @@ from .evidence_boundary import POLICY
 from .jobs import Job, normalize_webclaw_job, validate_job
 from .matching import MatchResult, score_job
 from .tailoring import build_tailoring_plan
-from .util import normalize_space, read_json, utc_now, write_json
+from .util import normalize_space, read_json, utc_now, write_json_atomic
 from .webclaw import WebClawClient, WebClawError
 
 
@@ -463,6 +463,8 @@ class ApplicationAgent:
         packet_dir: Path,
         handoff: dict[str, Any] | None = None,
         approved_match: MatchResult | None = None,
+        operation_id: str = "",
+        selected_resume_sha256: str = "",
     ) -> ApplicationDraft:
         """Write one private, review-required packet without inventing missing answers."""
         contact = dict(application_profile.get("contact", {}))
@@ -501,6 +503,8 @@ class ApplicationAgent:
         packet = {
             "schema_version": 2,
             "evidence_policy": POLICY,
+            "operation_id": operation_id,
+            "selected_resume_sha256": selected_resume_sha256,
             "job": {
                 "id": job.id,
                 "title": job.title,
@@ -544,7 +548,7 @@ class ApplicationAgent:
             "prepared_at": utc_now(),
         }
         packet_path = packet_dir / f"{job.id}.json"
-        write_json(packet_path, packet)
+        write_json_atomic(packet_path, packet)
         answered_fields = [
             *[f"contact.{key}" for key, value in contact.items() if value not in (None, "")],
             *[f"links.{key}" for key, value in links.items() if value not in (None, "")],
