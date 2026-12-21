@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import html
 import json
 import re
 import unicodedata
@@ -10,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable
 from urllib.parse import urlsplit
 
+from .evidence_boundary import job_evidence
 from .util import canonical_url, normalize_space, stable_id, unique_preserving_order, utc_now
 
 
@@ -85,13 +85,8 @@ def _find_job_posting(structured_data: Any) -> dict[str, Any]:
 
 
 def _strip_html(value: str | None) -> str:
-    """Remove scripts, styles, tags, and entity encoding from a short HTML fragment."""
-    if not value:
-        return ""
-    value = re.sub(r"(?is)<(script|style).*?>.*?</\1>", " ", value)
-    value = re.sub(r"(?i)<br\s*/?>|</p>|</li>|</h[1-6]>", "\n", value)
-    value = re.sub(r"<[^>]+>", " ", value)
-    return normalize_space(html.unescape(value))
+    """Extract inert public text with explicit hidden content removed."""
+    return job_evidence(value).text
 
 
 def _organization_name(value: Any) -> str:
@@ -289,8 +284,9 @@ def validate_job(job: Job) -> tuple[bool, str]:
 
 
 def normalize_webclaw_job(url: str, payload: dict[str, Any], ai_fields: dict[str, Any] | None = None) -> Job:
-    """Merge JSON-LD, WebClaw metadata/content, and optional AI fields by trust order."""
-    ai_fields = ai_fields or {}
+    """Normalize only captured source fields; a model reply is not posting evidence."""
+    del ai_fields  # Compatibility only. A model cannot nominate role facts or URLs.
+
     metadata = payload.get("metadata") or {}
     content = payload.get("content") or {}
     structured_data = payload.get("structured_data") or []
@@ -301,13 +297,11 @@ def normalize_webclaw_job(url: str, payload: dict[str, Any], ai_fields: dict[str
         posting.get("description")
         or content.get("plain_text")
         or content.get("markdown")
-        or ai_fields.get("description")
     )
-    title = normalize_space(ai_fields.get("title") or posting.get("title") or page_title or "Untitled role")
+    title = normalize_space(_strip_html(posting.get("title") or page_title)) or "Untitled role"
     markdown = str(content.get("markdown") or "")
     company = normalize_space(
-        ai_fields.get("company")
-        or _organization_name(posting.get("hiringOrganization"))
+        _organization_name(posting.get("hiringOrganization"))
         or metadata.get("site_name")
         or page_company
         or _company_from_markdown(url, markdown)
@@ -316,8 +310,7 @@ def normalize_webclaw_job(url: str, payload: dict[str, Any], ai_fields: dict[str
     metadata_description = normalize_space(metadata.get("description"))
     metadata_location = metadata_description if 0 < len(metadata_description) <= 120 else ""
     location = normalize_space(
-        ai_fields.get("location")
-        or _location_text(posting.get("jobLocation"))
+        _location_text(posting.get("jobLocation"))
         or _location_text(posting.get("applicantLocationRequirements"))
         or metadata_location
         or "Unspecified"
@@ -325,20 +318,14 @@ def normalize_webclaw_job(url: str, payload: dict[str, Any], ai_fields: dict[str
     if str(posting.get("jobLocationType", "")).casefold() == "telecommute" and "remote" not in location.casefold():
         location = f"Remote; {location}" if location != "Unspecified" else "Remote"
 
-    work_mode = normalize_space(ai_fields.get("work_mode")) or infer_work_mode(location, description)
-    if work_mode.casefold() not in {"remote", "hybrid", "onsite", "unknown"}:
-        work_mode = infer_work_mode(location, description)
+    work_mode = infer_work_mode(location, description)
 
-    employment_type = posting.get("employmentType") or ai_fields.get("employment_type") or ""
+    employment_type = posting.get("employmentType") or ""
     if isinstance(employment_type, list):
         employment_type = ", ".join(str(value) for value in employment_type)
-    posted_date = normalize_space(ai_fields.get("posted_date") or posting.get("datePosted") or metadata.get("published_date"))
-    salary = normalize_space(ai_fields.get("salary") or _salary_text(posting.get("baseSalary")))
-    required_years = ai_fields.get("required_years_experience")
-    try:
-        required_years = float(required_years) if required_years not in (None, "") else infer_required_years(description)
-    except (TypeError, ValueError):
-        required_years = infer_required_years(description)
+    posted_date = normalize_space(posting.get("datePosted") or metadata.get("published_date"))
+    salary = normalize_space(_salary_text(posting.get("baseSalary")))
+    required_years = infer_required_years(description)
 
     clean_url = canonical_url(url)
     return Job(
@@ -353,9 +340,6 @@ def normalize_webclaw_job(url: str, payload: dict[str, Any], ai_fields: dict[str
         salary=salary,
         description=description,
         required_years=required_years,
-        required_skills=unique_preserving_order(ai_fields.get("required_skills", [])),
-        preferred_skills=unique_preserving_order(ai_fields.get("preferred_skills", [])),
-        responsibilities=unique_preserving_order(ai_fields.get("responsibilities", [])),
         raw=payload,
     )
 

@@ -113,7 +113,6 @@ app.whenReady().then(() => {
   });
   // best-effort, non-blocking backend auto-launch (never blocks window creation)
   void startPaperclip().catch(() => {});
-  void startResumeMatcher().catch(() => {});
   void ensureControlService().catch(() => {});
   createWindow();
   app.on('activate', () => {
@@ -277,7 +276,6 @@ function httpGetJson(url, timeoutMs = 5000) {
 // ── backend service auto-launch ─────────────────────────────────────────────
 
 const PAPERCLIP_HEALTH = 'http://127.0.0.1:3100/api/health';
-const RESUME_MATCHER_HEALTH = 'http://127.0.0.1:3000/';
 
 // Paperclip: multi-agent orchestrator on :3100, run via system Node.
 async function startPaperclip() {
@@ -321,50 +319,9 @@ async function startPaperclip() {
 }
 
 // run a docker CLI command, resolving to { code, output } instead of throwing
-function runDocker(docker, args) {
-  return new Promise((resolve) => {
-    const child = spawn(docker, args, { cwd: PIPELINE_ROOT, windowsHide: true });
-    let out = '';
-    child.stdout.on('data', (d) => { out += d.toString(); });
-    child.stderr.on('data', (d) => { out += d.toString(); });
-    child.on('error', (err) => resolve({ code: -1, output: String(err.message || err) }));
-    child.on('close', (code) => resolve({ code, output: out }));
-  });
-}
-
-// Resume-Matcher: Docker container on :3000. Never kills what we didn't start;
-// the container itself is left running on app quit.
+// A service on loopback may still forward private documents or bind a public port.
 async function startResumeMatcher() {
-  const existing = await httpGetJson(RESUME_MATCHER_HEALTH, 2000);
-  if (existing.ok) {
-    return { up: true, spawned: false, alreadyRunning: true, raw: existing.status };
-  }
-  const docker = findOnPath('docker');
-  if (!docker) {
-    return { up: false, spawned: false, dockerMissing: true, error: 'docker not found on PATH' };
-  }
-  let res = await runDocker(docker, ['start', 'ai-job-resume-matcher']);
-  if (res.code !== 0) {
-    res = await runDocker(docker, [
-      'run', '-d', '--name', 'ai-job-resume-matcher',
-      '-p', '3000:3000', 'ghcr.io/srbhr/resume-matcher:1.2.0',
-    ]);
-  }
-  if (res.code !== 0) {
-    return {
-      up: false,
-      spawned: false,
-      error: (res.output || `docker exited with code ${res.code}`).trim().slice(0, 400),
-    };
-  }
-  // poll health for up to ~45s (image pull / container boot can be slow)
-  const deadline = Date.now() + 45000;
-  while (Date.now() < deadline) {
-    await sleep(2000);
-    const h = await httpGetJson(RESUME_MATCHER_HEALTH, 2000);
-    if (h.ok) return { up: true, spawned: true };
-  }
-  return { up: false, spawned: true, error: 'container started but :3000 did not respond within 45s' };
+  return { up: false, spawned: false, error: 'Matcher service launch is disabled in the private evidence workflow.' };
 }
 
 function readJsonSafe(relPath) {

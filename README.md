@@ -11,7 +11,7 @@ The application prepares work for the user. It never submits an application, sen
 
 - **Recruiting pipeline:** discovers, validates, deduplicates, verifies, scores, and ranks roles with explainable evidence.
 - **Application workspace:** records lifecycle state, outcomes, notes, evidence, packets, and undoable user decisions.
-- **Connection assistant:** supports provider and model selection, durable transcripts, queued and editable messages, retries, local image context, and tool calls.
+- **Connection assistant:** supports provider and model selection, durable transcripts, queued and editable messages, retries, local image context, and one scoped tool call from a fresh, direct request.
 - **Agent tool broker:** exposes JSON-schema tools through typed policy classes, bounded execution, cancellation, output caps, content-free audit events, and exact approval digests.
 - **only-cli integration:** gives the assistant implemented read and navigation tools through a pinned MIT runtime, and gives the recruiting pipeline zero-setup public job discovery and page extraction. Optional fingerprint impersonation is not installed or packaged.
 - **Web Workbench:** runs validated DAG workflows with dry-run previews, bounded retries, resumable state, cancellation, circuit controls, interpolation, and structured results.
@@ -20,6 +20,13 @@ The application prepares work for the user. It never submits an application, sen
 - **Control Anything surface:** centralizes provider readiness, tools, workflows, schedules, jobs, application state, and service health in one desktop application.
 
 ## Safety model
+
+**Recruitment limits:** Match and draft use owner reviewed evidence. External ATS upload,
+model based grade changes, and live model controlled application browser actions are unavailable.
+The assistant can explain public results and approved image inputs, but it cannot use evidence
+to invoke tools. Keep sensitive files out of ordinary chat. See the
+[recruitment evidence index](docs/Recruitment_Evidence.html) for the controls and migration. See [patch notes](docs/PATCH_NOTES.md) for changes, tests and release limits.
+
 
 The app uses these default boundaries:
 
@@ -52,7 +59,7 @@ Requirements:
 - Python 3.10 or newer
 - Node.js 20 or newer
 - PowerShell on Windows
-- Docker only for the optional Resume-Matcher service
+- No external ATS service is required for deterministic résumé matching
 
 ```powershell
 pip install -e .

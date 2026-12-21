@@ -60,28 +60,26 @@ class AppToolTests(unittest.TestCase):
                 {"max_jobs": 250, "concurrency": 4, "min_score": 72},
                 context,
             )
-            draft = broker.invoke(
-                "jobs.application.prepare_draft",
-                {
-                    "job_id": "abc123def456",
-                    "resume_path": str(resume),
-                    "application_profile_path": str(profile),
-                },
-                context,
-            )
+            with self.assertRaises(Exception):
+                broker.invoke(
+                    "jobs.application.prepare_draft",
+                    {"job_id": "abc123def456", "resume_path": str(resume),
+                     "application_profile_path": str(profile)},
+                    context,
+                )
 
         self.assertEqual(pipeline.data["status"], "ok")
         self.assertEqual(pipeline.data["jobs"][0]["title"], "Recruiting Coordinator")
         self.assertEqual(pipeline.summary, "Pipeline run: ok, 1 job saved")
-        self.assertEqual(draft.data["status"], "ok")
+        self.assertEqual(len(calls), 1)
         flattened = " ".join(value for call, _ in calls for value in call)
         self.assertIn("--max-jobs 250", flattened)
         self.assertIn("--output-json", flattened)
-        self.assertIn("agent-c abc123def456", flattened)
+        self.assertNotIn("agent-c abc123def456", flattened)
         self.assertNotIn("agent-c-browser", flattened)
         self.assertNotIn("--submit", flattened)
         policies = {item["name"]: item["policy"] for item in broker.list_tools()}
-        self.assertEqual(policies["jobs.application.prepare_draft"], "external_draft")
+        self.assertNotIn("jobs.application.prepare_draft", policies)
         self.assertNotIn("external_action", policies.values())
 
     def test_invalid_paths_ids_and_ranges_fail_before_subprocess(self) -> None:

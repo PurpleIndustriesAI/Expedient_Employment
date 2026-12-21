@@ -141,7 +141,7 @@ Runs Agent A's optimized discovery boundary. Each selected JobSpy board is attem
 
 ### `agent-b --job-id JOB_ID ... [--fresh-days N] [--live]`
 
-Independently evaluates Agent A's leads. With `--live`, it re-scrapes the public posting through WebClaw and records invalid pages, title/company discrepancies, freshness, evidence, gaps, blockers, and one recommendation: `apply`, `review`, or `skip`. `--resume-matcher` requires `--resume` and `--allow-resume-upload`; it calls a reviewed service URL and adds tailoring-preview ATS evidence. An otherwise eligible role with external ATS score below 60 becomes `review`, not `skip`. Results go to `data/agent_b_reviews.json`.
+Independently evaluates Agent A's leads. With `--live`, it re-scrapes the public posting through WebClaw and records invalid pages, title/company discrepancies, freshness, evidence, gaps, blockers, and one recommendation: `apply`, `review`, or `skip`. The legacy ATS options report external preview unavailable and do not contact an ATS service. Agent B recomputes from the reviewed profile; private drafts do not trust saved model prose. Results go to `data/agent_b_reviews.json`.
 
 ### `agent-c JOB_ID --resume FILE --application-profile FILE`
 
@@ -207,7 +207,6 @@ The optional resume body exists only in process memory. Optional LLM scoring sen
 | `load_profile(root)` | Reads the contact-free profile and rejects weights that do not sum to 1. |
 | `_is_probable_job_url(url)` | Drops obvious articles, profiles, salary pages, and non-job results. |
 | `discover_urls(client, config, max_jobs)` | Runs configured WebClaw searches, deduplicates, prioritizes ATS domains, and caps results. |
-| `_ai_extract_job_fields(...)` | Sends already-extracted untrusted posting text through WebClaw JSON Schema extraction. |
 | `_scrape_one(...)` | Worker boundary that scrapes and normalizes exactly one URL. |
 | `ingest_urls(...)` | Runs bounded parallel scrape workers and persists successes on the main thread. |
 | `score_jobs(...)` | Deterministically scores every job and optionally invokes the AI blend. |
@@ -331,9 +330,9 @@ The optional resume body exists only in process memory. Optional LLM scoring sen
 | `ResumeMatcherClient._default_transport(...)` | Performs bounded stdlib HTTP requests and maps network/JSON failures. |
 | `ResumeMatcherClient._json(...)` | Encodes JSON request bodies and common headers. |
 | `ResumeMatcherClient.health()` | Checks the upstream process-only health endpoint. |
-| `ResumeMatcherClient.upload_resume(path)` | Builds multipart form data and returns a processed resume ID. |
+| `ResumeMatcherClient.upload_resume(path)` | Unavailable on the default transport. The injectable transport supports offline contract tests. |
 | `ResumeMatcherClient.upload_jobs(descriptions, resume_id)` | Uploads a batch and preserves returned ID order. |
-| `ResumeMatcherClient.preview(resume_id, job_id)` | Requests the non-persisting improvement preview and extracts ATS evidence. |
+| `ResumeMatcherClient.preview(resume_id, job_id)` | Default transport rejects this request. Offline contract tests validate the advisory score projection. |
 
 ### `job_pipeline.integrations.browser_use_runner`
 
@@ -407,7 +406,7 @@ The optional resume body exists only in process memory. Optional LLM scoring sen
 | `_explicit_requirement_gaps(job_text, candidate_text)` | Flags named ATS/HRIS/compliance tools stated by the posting but absent from resume evidence. |
 | `score_job(job, profile, resume_text)` | Computes all five components, penalties, evidence, gaps, and baseline result. |
 | `_ai_schema()` | Defines the constrained fit-evaluation JSON Schema and prompt-injection warning. |
-| `apply_ai_score(...)` | Calls WebClaw AI, catches provider failures, and performs the bounded blend. |
+| `apply_ai_score(...)` | Reports that model scoring is unavailable; never changes the deterministic match or sends documents. |
 
 ### `job_pipeline.storage`
 

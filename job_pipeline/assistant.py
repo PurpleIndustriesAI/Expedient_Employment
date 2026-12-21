@@ -34,7 +34,7 @@ from .tool_broker import (
 from .util import redact_secrets, utc_now
 
 
-MAX_TOOL_ROUNDS = 8
+MAX_TOOL_ROUNDS = 2
 MAX_MESSAGE_CHARS = 32_000
 MAX_ATTACHMENTS_PER_MESSAGE = 5
 MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
@@ -155,6 +155,7 @@ class AssistantRequest:
             messages=(*self.messages, assistant_message, *tool_messages),
             tool_results=(*self.tool_results, *tuple(results)),
             attachments=(),
+            tools=(),  # The evidence response cannot grant subsequent tool authority.
         )
 
 
@@ -1012,8 +1013,26 @@ class ConversationService:
         self.connection.commit()
         return self.message(identifier)
 
+    def _evidence_conversation(self, message: QueuedMessage) -> bool:
+        """Keep image text and prior tool summaries out of action enabled turns."""
+        return self.connection.execute(
+            """
+            SELECT 1 FROM assistant_messages AS m JOIN message_attachments AS a
+                ON a.message_id = m.id
+            WHERE m.conversation_id = ? AND m.sequence <= ?
+                AND (m.status = 'completed' OR m.id = ?)
+            UNION ALL
+            SELECT 1 FROM assistant_events AS e JOIN assistant_messages AS m
+                ON e.message_id = m.id
+            WHERE e.conversation_id = ? AND m.sequence < ?
+                AND e.event_type = 'tool_result'
+            LIMIT 1
+            """,
+            (message.conversation_id, message.sequence, message.id, message.conversation_id, message.sequence),
+        ).fetchone() is not None
+
     def run_next(self, conversation_id: str) -> QueuedMessage | None:
-        """Run the oldest queued message through at most eight provider tool rounds."""
+        """Run one optional owner message tool round, then one inert evidence response."""
         with self._lock:
             queue = self.queue(conversation_id)
             if not queue:
@@ -1028,7 +1047,7 @@ class ConversationService:
             request = AssistantRequest(
                 model=conversation.model,
                 messages=self._history(message),
-                tools=tuple(self.broker.list_tools()),
+                tools=() if self._evidence_conversation(message) else tuple(self.broker.list_tools()),
                 attachments=tuple(self.attachments(message.id)),
                 allow_image_upload=conversation.allow_image_upload,
             )
@@ -1042,6 +1061,23 @@ class ConversationService:
                         self._assistant_reply(message, response.content)
                         self._set_status(message.id, "completed")
                         self._event(conversation_id, message.id, "message_complete", {})
+                        return self.message(message.id)
+                    allowed = {spec["name"] for spec in request.tools}
+                    if not allowed or any(call.name not in allowed for call in response.tool_calls):
+                        self._set_status(message.id, "needs_handoff")
+                        safe_note = (
+                            "This conversation contains evidence. No requested tool ran. "
+                            "Start a separate conversation for an explicit tool action."
+                        )
+                        self._assistant_reply(message, safe_note)
+                        self._event(conversation_id, message.id, "evidence_tool_blocked", {})
+                        return self.message(message.id)
+                    # Do not accept a batch asking for extra actions before observing
+                    # the first result; the model can still summarize a bounded tool query.
+                    if len(response.tool_calls) != 1:
+                        self._set_status(message.id, "needs_handoff")
+                        self._assistant_reply(message, "Request one specific tool action at a time. No requested tool ran.")
+                        self._event(conversation_id, message.id, "tool_batch_blocked", {})
                         return self.message(message.id)
                     results: list[dict[str, Any]] = []
                     for call in response.tool_calls:
