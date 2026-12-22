@@ -1,0 +1,239 @@
+{
+  "schema": "expedient_public_employer_sources.v1",
+  "observed": "2026-12-22",
+  "model_author": "Astra 6.2",
+  "kind": "company_source_research_only",
+  "companies": [
+    {
+      "id": "aerospace",
+      "company": "The Aerospace Corporation",
+      "sector": "aerospace_manufacturing",
+      "kind": "employer_careers",
+      "url": "https://aerospace.org/careers"
+    },
+    {
+      "id": "athelas",
+      "company": "Athelas",
+      "sector": "healthcare",
+      "kind": "employer_careers",
+      "url": "https://www.athelas.com/careers"
+    },
+    {
+      "id": "auxis",
+      "company": "Auxis",
+      "sector": "enterprise_services",
+      "kind": "employer_careers",
+      "url": "https://www.auxis.com/careers/"
+    },
+    {
+      "id": "block",
+      "company": "BLOCK LLP",
+      "sector": "enterprise_services",
+      "kind": "organization_information",
+      "url": "https://blockllp.com/"
+    },
+    {
+      "id": "cedars",
+      "company": "Cedars-Sinai",
+      "sector": "healthcare",
+      "kind": "employer_careers",
+      "url": "https://careers.cshs.org/search-jobs"
+    },
+    {
+      "id": "circadia",
+      "company": "Circadia Health",
+      "sector": "healthcare",
+      "kind": "employer_careers",
+      "url": "https://circadiahealth.com/careers"
+    },
+    {
+      "id": "clickhouse",
+      "company": "ClickHouse",
+      "sector": "ai_software",
+      "kind": "employer_careers",
+      "url": "https://clickhouse.com/company/careers"
+    },
+    {
+      "id": "compassx",
+      "company": "CompassX Group",
+      "sector": "enterprise_services",
+      "kind": "employer_careers",
+      "url": "https://www.compassx.com/careers-2/"
+    },
+    {
+      "id": "deloitte",
+      "company": "Deloitte US",
+      "sector": "enterprise_services",
+      "kind": "employer_careers",
+      "url": "https://www.deloitte.com/us/en/careers/careers.html"
+    },
+    {
+      "id": "divergent",
+      "company": "Divergent",
+      "sector": "aerospace_manufacturing",
+      "kind": "branded_board_only",
+      "url": "https://job-boards.greenhouse.io/divergent"
+    },
+    {
+      "id": "dla_piper",
+      "company": "DLA Piper",
+      "sector": "enterprise_services",
+      "kind": "employer_careers",
+      "url": "https://www.dlapiper.com/en/careers/careers-united-states"
+    },
+    {
+      "id": "emergence",
+      "company": "Emergence AI",
+      "sector": "ai_software",
+      "kind": "employer_job_board",
+      "url": "https://job-boards.greenhouse.io/emergenceai"
+    },
+    {
+      "id": "exer",
+      "company": "Exer Urgent Care",
+      "sector": "healthcare",
+      "kind": "employer_careers",
+      "url": "https://exerurgentcare.com/careers/"
+    },
+    {
+      "id": "fieldai",
+      "company": "FieldAI",
+      "sector": "industrial_technology",
+      "kind": "employer_careers",
+      "url": "https://www.fieldai.com/careers"
+    },
+    {
+      "id": "gallatin",
+      "company": "Gallatin AI",
+      "sector": "ai_software",
+      "kind": "employer_careers",
+      "url": "https://www.gallatin.ai/careers"
+    },
+    {
+      "id": "hadrian",
+      "company": "Hadrian",
+      "sector": "aerospace_manufacturing",
+      "kind": "employer_careers",
+      "url": "https://www.hadrian.co/careers"
+    },
+    {
+      "id": "iw_group",
+      "company": "IW Group",
+      "sector": "creative_operations",
+      "kind": "organization_information",
+      "url": "https://www.iwgroup.agency/"
+    },
+    {
+      "id": "k1",
+      "company": "K1 Investment Management",
+      "sector": "financial_services",
+      "kind": "employer_careers",
+      "url": "https://k1.com/careers/"
+    },
+    {
+      "id": "kal",
+      "company": "KAL Capital Markets",
+      "sector": "financial_services",
+      "kind": "organization_information",
+      "url": "https://kalcapitalmarkets.com/"
+    },
+    {
+      "id": "lockheed",
+      "company": "Lockheed Martin",
+      "sector": "aerospace_manufacturing",
+      "kind": "source_unverified",
+      "url": null
+    },
+    {
+      "id": "monster_energy",
+      "company": "Monster Energy",
+      "sector": "consumer_operations",
+      "kind": "employer_careers",
+      "url": "https://www.monsterenergy.com/en-us/careers/"
+    },
+    {
+      "id": "mufg",
+      "company": "MUFG Americas",
+      "sector": "financial_services",
+      "kind": "employer_careers",
+      "url": "https://careers.mufgamericas.com/"
+    },
+    {
+      "id": "pcc",
+      "company": "Precision Castparts",
+      "sector": "aerospace_manufacturing",
+      "kind": "employer_careers",
+      "url": "https://careers.precast.com/"
+    },
+    {
+      "id": "pixi",
+      "company": "Pixi Beauty",
+      "sector": "consumer_operations",
+      "kind": "organization_information",
+      "url": "https://www.pixibeauty.com/pages/about-us"
+    },
+    {
+      "id": "pronoia",
+      "company": "Pronoia",
+      "sector": "industrial_technology",
+      "kind": "source_unverified",
+      "url": null
+    },
+    {
+      "id": "rivet",
+      "company": "Rivet Industries",
+      "sector": "industrial_technology",
+      "kind": "employer_job_board",
+      "url": "https://jobs.ashbyhq.com/rivet"
+    },
+    {
+      "id": "rtx",
+      "company": "RTX",
+      "sector": "aerospace_manufacturing",
+      "kind": "employer_careers",
+      "url": "https://careers.rtx.com/global/en"
+    },
+    {
+      "id": "samsara",
+      "company": "Samsara",
+      "sector": "industrial_technology",
+      "kind": "employer_careers",
+      "url": "https://www.samsara.com/company/careers"
+    },
+    {
+      "id": "silverado",
+      "company": "Silverado",
+      "sector": "healthcare",
+      "kind": "employer_careers",
+      "url": "https://www.silveradocare.com/careers/"
+    },
+    {
+      "id": "skiffra",
+      "company": "Skiffra",
+      "sector": "ai_software",
+      "kind": "employer_careers",
+      "url": "https://skiffra.com/careers"
+    },
+    {
+      "id": "tcs",
+      "company": "Tata Consultancy Services",
+      "sector": "enterprise_services",
+      "kind": "employer_careers",
+      "url": "https://www.tcs.com/careers/united-states"
+    },
+    {
+      "id": "ticketmanager",
+      "company": "TicketManager",
+      "sector": "consumer_operations",
+      "kind": "employer_careers",
+      "url": "https://www.ticketmanager.com/careers/"
+    },
+    {
+      "id": "whatnot",
+      "company": "Whatnot",
+      "sector": "consumer_operations",
+      "kind": "employer_careers",
+      "url": "https://www.whatnot.com/careers"
+    }
+  ]
+}

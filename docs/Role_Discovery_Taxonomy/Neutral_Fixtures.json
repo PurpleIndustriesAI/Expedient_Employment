@@ -1,0 +1,499 @@
+{
+  "schema": "expedient_discovery_review_fixtures.v1",
+  "basis": "currency minor units for pay, sample only",
+  "default_floor": null,
+  "witnesses": {
+    "evidence": [
+      [
+        "primary_detail",
+        {
+          "source": "official_detail",
+          "id": "r101",
+          "shown": true,
+          "apply": true,
+          "closed": false,
+          "date": "2026-12-22",
+          "exact": true
+        },
+        "detail_apply_control_observed"
+      ],
+      [
+        "content_without_intake",
+        {
+          "source": "official_detail",
+          "id": "r101",
+          "shown": true,
+          "apply": false,
+          "closed": false,
+          "date": "2026-12-22",
+          "exact": true
+        },
+        "details_observed_intake_unknown"
+      ],
+      [
+        "board_row_only",
+        {
+          "source": "official_board",
+          "id": "r101",
+          "shown": true,
+          "apply": false,
+          "closed": false,
+          "date": "2026-12-22",
+          "exact": true
+        },
+        "employer_board_listing_observed"
+      ],
+      [
+        "hidden_widget_not_enough",
+        {
+          "source": "official_board",
+          "id": "r101",
+          "shown": false,
+          "apply": true,
+          "closed": false,
+          "date": "2026-12-22",
+          "exact": true
+        },
+        "discovery_unknown"
+      ],
+      [
+        "expired",
+        {
+          "source": "official_detail",
+          "id": "r101",
+          "shown": true,
+          "apply": false,
+          "closed": true,
+          "date": "2026-12-22",
+          "exact": true
+        },
+        "closed_observed"
+      ],
+      [
+        "same_page_conflict",
+        {
+          "source": "official_detail",
+          "id": "r101",
+          "shown": true,
+          "apply": true,
+          "closed": true,
+          "date": "2026-12-22",
+          "exact": true
+        },
+        "discovery_unknown"
+      ],
+      [
+        "third_party_apply",
+        {
+          "source": "mirror",
+          "id": "r101",
+          "shown": true,
+          "apply": true,
+          "closed": false,
+          "date": "2026-12-22",
+          "exact": true
+        },
+        "discovery_unknown"
+      ],
+      [
+        "cropped_identity",
+        {
+          "source": "official_detail",
+          "id": "r101",
+          "shown": true,
+          "apply": true,
+          "closed": false,
+          "date": "2026-12-22",
+          "exact": false
+        },
+        "discovery_unknown"
+      ],
+      [
+        "stale",
+        {
+          "source": "official_detail",
+          "id": "r101",
+          "shown": true,
+          "apply": true,
+          "closed": false,
+          "date": "2026-10-10",
+          "exact": true
+        },
+        "discovery_unknown"
+      ],
+      [
+        "empty_id",
+        {
+          "source": "official_detail",
+          "id": "",
+          "shown": true,
+          "apply": true,
+          "closed": false,
+          "date": "2026-12-22",
+          "exact": true
+        },
+        "discovery_unknown"
+      ],
+      [
+        "future",
+        {
+          "source": "official_detail",
+          "id": "r101",
+          "shown": true,
+          "apply": true,
+          "closed": false,
+          "date": "2027-01-01",
+          "exact": true
+        },
+        "discovery_unknown"
+      ],
+      [
+        "wrong_typed",
+        {
+          "source": "official_detail",
+          "id": "r101",
+          "shown": true,
+          "apply": "yes",
+          "closed": false,
+          "date": "2026-12-22",
+          "exact": true
+        },
+        "discovery_unknown"
+      ]
+    ],
+    "duplicates": [
+      [
+        "same_exact_vacancy",
+        {
+          "employer": "sample",
+          "requisition": "101",
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        {
+          "employer": "sample",
+          "requisition": "101",
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        "same"
+      ],
+      [
+        "title_same_id_diff",
+        {
+          "employer": "sample",
+          "requisition": "101",
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        {
+          "employer": "sample",
+          "requisition": "102",
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        "review"
+      ],
+      [
+        "different_employer",
+        {
+          "employer": "sample",
+          "requisition": "101",
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        {
+          "employer": "other",
+          "requisition": "101",
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/other/101"
+        },
+        "distinct"
+      ],
+      [
+        "same_pinned_url_no_id",
+        {
+          "employer": "sample",
+          "requisition": null,
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        {
+          "employer": "sample",
+          "requisition": null,
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        "same"
+      ],
+      [
+        "unreviewed_query",
+        {
+          "employer": "sample",
+          "requisition": null,
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        {
+          "employer": "sample",
+          "requisition": null,
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101?other=x"
+        },
+        "review"
+      ],
+      [
+        "conflicting_ids",
+        {
+          "employer": "sample",
+          "requisition": "101",
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        {
+          "employer": "sample",
+          "requisition": "102",
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/102"
+        },
+        "distinct"
+      ],
+      [
+        "missing_keys",
+        {
+          "employer": "sample",
+          "requisition": null,
+          "title": "Sample Applied Engineer",
+          "url": "https://example.test/role/101"
+        },
+        {
+          "employer": "sample",
+          "title": "Sample Applied Engineer"
+        },
+        "review"
+      ],
+      [
+        "same_label_missing_both_keys",
+        {
+          "employer": "sample",
+          "requisition": null,
+          "title": "Sample Applied Engineer",
+          "url": null
+        },
+        {
+          "employer": "sample",
+          "requisition": null,
+          "title": "Sample Applied Engineer",
+          "url": null
+        },
+        "review"
+      ]
+    ],
+    "pay": [
+      [
+        "matches",
+        {
+          "min": 8250000,
+          "max": 9950000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "at_or_above"
+      ],
+      [
+        "intersects",
+        {
+          "min": 7500000,
+          "max": 9100000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "overlaps"
+      ],
+      [
+        "bound_touch",
+        {
+          "min": 7500000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "overlaps"
+      ],
+      [
+        "below_floor",
+        {
+          "min": 6800000,
+          "max": 8150000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "below"
+      ],
+      [
+        "actual_missing",
+        null,
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "unknown"
+      ],
+      [
+        "floor_unset",
+        {
+          "min": 7000000,
+          "max": 8800000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        null,
+        "unknown"
+      ],
+      [
+        "currency_diff",
+        {
+          "min": 7500000,
+          "max": 9100000,
+          "currency": "CAD",
+          "period": "annual",
+          "basis": "base"
+        },
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "unknown"
+      ],
+      [
+        "period_diff",
+        {
+          "min": 5600,
+          "max": 6800,
+          "currency": "USD",
+          "period": "hourly",
+          "basis": "base"
+        },
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "unknown"
+      ],
+      [
+        "hourly_config",
+        {
+          "min": 5325,
+          "max": 6400,
+          "currency": "USD",
+          "period": "hourly",
+          "basis": "base"
+        },
+        {
+          "min": 5325,
+          "max": 5325,
+          "currency": "USD",
+          "period": "hourly",
+          "basis": "base"
+        },
+        "at_or_above"
+      ],
+      [
+        "bonus_mismatch",
+        {
+          "min": 8250000,
+          "max": 9950000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "total"
+        },
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "unknown"
+      ],
+      [
+        "reversed_range",
+        {
+          "min": 9950000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "unknown"
+      ],
+      [
+        "missing_upper",
+        {
+          "min": 8250000,
+          "max": null,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        {
+          "min": 8250000,
+          "max": 8250000,
+          "currency": "USD",
+          "period": "annual",
+          "basis": "base"
+        },
+        "unknown"
+      ]
+    ]
+  }
+}

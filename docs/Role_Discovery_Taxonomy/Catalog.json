@@ -1,0 +1,66 @@
+{
+  "schema": "expedient_role_discovery_catalog.v1",
+  "status": "public_neutral_source_candidate",
+  "as_of": "2026-12-22",
+  "model_author": "Astra 6.2",
+  "category": "career_research",
+  "tags": [
+    "applied_ai",
+    "automation",
+    "evidence",
+    "public_sources",
+    "taxonomy"
+  ],
+  "entries": [
+    {
+      "path": "README.md",
+      "title": "How to use",
+      "tag": "method"
+    },
+    {
+      "path": "INDEX.html",
+      "title": "HTML index",
+      "tag": "navigation"
+    },
+    {
+      "path": "Role_Families.json",
+      "title": "Role families",
+      "tag": "taxonomy"
+    },
+    {
+      "path": "Public_Employer_Sources.json",
+      "title": "Public employer source catalogue",
+      "tag": "employers"
+    },
+    {
+      "path": "Public_Role_Examples.json",
+      "title": "Dated public page examples",
+      "tag": "evidence"
+    },
+    {
+      "path": "Neutral_Fixtures.json",
+      "title": "Fictional scope and filter fixtures",
+      "tag": "acceptance"
+    },
+    {
+      "path": "QWEN.md",
+      "title": "Qwen 4 35B guide",
+      "tag": "review"
+    },
+    {
+      "path": "Wiki.md",
+      "title": "Portable LLM wiki",
+      "tag": "navigation"
+    },
+    {
+      "path": "Mind_Map.canvas",
+      "title": "Obsidian mind map",
+      "tag": "navigation"
+    },
+    {
+      "path": "../Career_Directory/README.md",
+      "title": "Existing employer directory",
+      "tag": "parent_reference"
+    }
+  ]
+}
