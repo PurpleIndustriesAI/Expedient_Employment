@@ -1,0 +1,111 @@
+{
+  "nodes": [
+    {
+      "id": "main",
+      "type": "file",
+      "file": "docs/Career_Directory/README.md",
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 160
+    },
+    {
+      "id": "piece1",
+      "type": "file",
+      "file": "docs/Career_Directory/Index.html",
+      "x": 900,
+      "y": 0,
+      "width": 390,
+      "height": 180
+    },
+    {
+      "id": "piece2",
+      "type": "file",
+      "file": "docs/Career_Directory/Employer_Routes.json",
+      "x": 470,
+      "y": 230,
+      "width": 390,
+      "height": 180
+    },
+    {
+      "id": "piece3",
+      "type": "file",
+      "file": "docs/Career_Directory/Companies.csv",
+      "x": 900,
+      "y": 230,
+      "width": 390,
+      "height": 180
+    },
+    {
+      "id": "piece4",
+      "type": "file",
+      "file": "docs/Career_Directory/Career_Directory_Check.py",
+      "x": 470,
+      "y": 460,
+      "width": 390,
+      "height": 180
+    },
+    {
+      "id": "piece5",
+      "type": "file",
+      "file": "docs/Career_Directory/Wiki.md",
+      "x": 900,
+      "y": 460,
+      "width": 390,
+      "height": 180
+    },
+    {
+      "id": "piece6",
+      "type": "file",
+      "file": "docs/Career_Directory/Qwen4_35B.md",
+      "x": 470,
+      "y": 690,
+      "width": 390,
+      "height": 180
+    }
+  ],
+  "edges": [
+    {
+      "id": "to_piece1",
+      "fromNode": "main",
+      "fromSide": "right",
+      "toNode": "piece1",
+      "toSide": "left"
+    },
+    {
+      "id": "to_piece2",
+      "fromNode": "main",
+      "fromSide": "right",
+      "toNode": "piece2",
+      "toSide": "left"
+    },
+    {
+      "id": "to_piece3",
+      "fromNode": "main",
+      "fromSide": "right",
+      "toNode": "piece3",
+      "toSide": "left"
+    },
+    {
+      "id": "to_piece4",
+      "fromNode": "main",
+      "fromSide": "right",
+      "toNode": "piece4",
+      "toSide": "left"
+    },
+    {
+      "id": "to_piece5",
+      "fromNode": "main",
+      "fromSide": "right",
+      "toNode": "piece5",
+      "toSide": "left"
+    },
+    {
+      "id": "to_piece6",
+      "fromNode": "main",
+      "fromSide": "right",
+      "toNode": "piece6",
+      "toSide": "left"
+    }
+  ]
+}

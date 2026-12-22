@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "title": "Employer directory",
+  "model_author": "Astra 6.2",
+  "category": "career research",
+  "tags": [
+    "employers",
+    "official links",
+    "offline review"
+  ],
+  "entries": [
+    {
+      "path": "README.md",
+      "title": "How to use the official directory",
+      "tags": [
+        "evidence",
+        "role review"
+      ]
+    },
+    {
+      "path": "Index.html",
+      "title": "Offline employer index",
+      "tags": [
+        "index",
+        "categories"
+      ]
+    },
+    {
+      "path": "Employer_Routes.json",
+      "title": "Employer route snapshot",
+      "tags": [
+        "data",
+        "official sources"
+      ]
+    },
+    {
+      "path": "Companies.csv",
+      "title": "Company discovery CSV",
+      "tags": [
+        "csv",
+        "static export"
+      ]
+    },
+    {
+      "path": "Career_Directory_Check.py",
+      "title": "Deterministic source checker",
+      "tags": [
+        "verification",
+        "integrity"
+      ]
+    },
+    {
+      "path": "Wiki.md",
+      "title": "LLM wiki",
+      "tags": [
+        "wiki",
+        "evidence"
+      ]
+    },
+    {
+      "path": "Qwen4_35B.md",
+      "title": "Qwen 4 35B guide",
+      "tags": [
+        "Qwen4",
+        "instructions"
+      ]
+    },
+    {
+      "path": "Mind_Map.canvas",
+      "title": "Obsidian mind map",
+      "tags": [
+        "mind map",
+        "navigation"
+      ]
+    },
+    {
+      "path": "Catalog.json",
+      "title": "Directory catalog",
+      "tags": [
+        "index",
+        "tags"
+      ]
+    }
+  ]
+}

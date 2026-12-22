@@ -19,6 +19,10 @@ The application prepares work for the user. It never submits an application, sen
 - **Application drafts:** creates local draft packets only. Employer-facing execution is not registered as a tool.
 - **Control Anything surface:** centralizes provider readiness, tools, workflows, schedules, jobs, application state, and service health in one desktop application.
 
+## Official employer directory
+
+Browse the [static employer directory](docs/Career_Directory/Index.html) and the [guide](docs/Career_Directory/README.md). It contains 27 official career indexes and one company information page. A company link does not establish a vacancy, eligibility, compensation or an application. This directory is separate from the job intake pipeline and requires no installation.
+
 ## Safety model
 
 The app uses these default boundaries:

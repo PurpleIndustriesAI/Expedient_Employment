@@ -1,0 +1,29 @@
+id,company,kind,category,tags,url,source_kind,vacancy_status,eligibility,application_status
+adobe,Adobe,company_lead,creative_design,research creative_tools design,https://www.adobe.com/careers.html,employer_careers,unknown,unknown,unknown
+airbnb,Airbnb,company_lead,large_platforms,platform software contractor design,https://careers.airbnb.com/positions/,employer_careers,unknown,unknown,unknown
+anthropic,Anthropic,company_lead,applied_ai,applied_ai safety research software,https://www.anthropic.com/careers,employer_careers,unknown,unknown,unknown
+apple,Apple,company_lead,large_platforms,software hardware design creative_tools,https://jobs.apple.com/en-us/search,employer_careers,unknown,unknown,unknown
+assemblyai,AssemblyAI,company_lead,voice_ai,voice_ai speech cloud,https://www.assemblyai.com/careers,employer_careers,unknown,unknown,unknown
+c3_ai,C3 AI,company_lead,applied_ai,applied_ai software internship,https://c3.ai/careers,employer_careers,unknown,unknown,unknown
+cloudflare,Cloudflare,company_lead,security_cloud,security networking cloud sre,https://www.cloudflare.com/careers/,employer_careers,unknown,unknown,unknown
+cresta,Cresta,company_lead,voice_ai,voice_ai automation applied_ai,https://cresta.com/careers,employer_careers,unknown,unknown,unknown
+deepgram,Deepgram,company_lead,voice_ai,voice_ai speech cloud,https://deepgram.com/careers,employer_careers,unknown,unknown,unknown
+elevenlabs,ElevenLabs,company_lead,voice_ai,voice_ai audio software product,https://elevenlabs.io/careers/positions,employer_careers,unknown,unknown,unknown
+gitlab,GitLab,company_lead,security_cloud,devops security software cloud,https://about.gitlab.com/jobs/,employer_careers,unknown,unknown,unknown
+google,Google,company_lead,large_platforms,software cloud research sre,https://www.google.com/about/careers/applications/jobs/results/,employer_careers,unknown,unknown,unknown
+harvey,Harvey,company_lead,applied_ai,applied_ai software emerging_talent,https://www.harvey.ai/careers,employer_careers,unknown,unknown,unknown
+hashicorp,HashiCorp,company_lead,security_cloud,security infrastructure cloud automation,https://www.hashicorp.com/en/careers,employer_careers,unknown,unknown,unknown
+hiddenlayer,HiddenLayer,company_lead,security_cloud,security applied_ai threat_defense,https://www.hiddenlayer.com/careers,employer_careers,unknown,unknown,unknown
+lightning_ai,Lightning AI,company_lead,developer_tools,developer_tools ml_platform infrastructure,https://lightning.ai/careers,employer_careers,unknown,unknown,unknown
+microsoft,Microsoft,company_lead,large_platforms,software cloud security design,https://careers.microsoft.com/v2/global/en/home.html,employer_careers,unknown,unknown,unknown
+n8n,n8n,company_lead,developer_tools,automation integrations developer_tools,https://n8n.io/careers/,employer_careers,unknown,unknown,unknown
+openai,OpenAI,company_lead,applied_ai,applied_ai research software design,https://openai.com/careers/search/,employer_careers,unknown,unknown,unknown
+openrouter,OpenRouter,company_lead,developer_tools,developer_tools inference cloud,https://openrouter.ai/careers,employer_careers,unknown,unknown,unknown
+pinterest,Pinterest,company_lead,creative_design,design product applied_ai platform,https://www.pinterestcareers.com/candidate-hub/,employer_careers,unknown,unknown,unknown
+prolific,Prolific,company_lead,data_platforms,data_platforms research product,https://www.prolific.com/careers,employer_careers,unknown,unknown,unknown
+qdrant,Qdrant,company_lead,data_platforms,data_platforms vector_search infrastructure,https://qdrant.tech/about-us/,company_information,unknown,unknown,unknown
+runpod,Runpod,company_lead,developer_tools,cloud gpu developer_tools infrastructure,https://www.runpod.io/careers,employer_careers,unknown,unknown,unknown
+salesforce,Salesforce,company_lead,large_platforms,cloud software automation design,https://www.salesforce.com/company/careers/,employer_careers,unknown,unknown,unknown
+smarterdx,SmarterDx,company_lead,applied_ai,healthcare applied_ai data_platforms,https://www.smarterdx.com/careers,employer_careers,unknown,unknown,unknown
+sourcegraph,Sourcegraph,company_lead,developer_tools,developer_tools software search,https://sourcegraph.com/jobs,employer_careers,unknown,unknown,unknown
+supabase,Supabase,company_lead,data_platforms,data_platforms developer_tools cloud,https://supabase.com/careers,employer_careers,unknown,unknown,unknown
