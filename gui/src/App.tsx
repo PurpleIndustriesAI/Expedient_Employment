@@ -37,7 +37,7 @@ const NAV = [
   { key: 'agents', label: 'Agents', icon: Users },
   { key: 'browser', label: 'Browser', icon: Globe },
   { key: 'paperclip', label: 'Paperclip', icon: Bot },
-  { key: 'resume-matcher', label: 'Resume-Matcher', icon: FileSearch },
+  { key: 'resume-matcher', label: 'Résumé evidence', icon: FileSearch },
   { key: 'settings', label: 'Settings', icon: SettingsIcon },
 ] as const;
 

@@ -184,7 +184,7 @@ def _pearl_record() -> dict:
         (ROOT / "config" / "profile.json").read_text(encoding="utf-8")
     )
     resume_path = Path(
-        os.environ.get("JOB_PIPELINE_RESUME", str(ROOT / "private" / "resume.docx"))
+        os.environ.get("JOB_PIPELINE_RESUME", str(ROOT / "private" / "synthetic_resume.docx"))
     )
     resume_text = extract_docx_text(resume_path)
     record = {**job.to_dict(), **score_job(job, profile, resume_text).to_dict()}

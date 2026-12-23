@@ -10,7 +10,7 @@
       - ExpedientEmployment-portable-<version>.zip (portable zip)
 
     One-time prerequisite: Inno Setup 6 (https://jrsoftware.org/isinfo.php).
-    Nothing is installed globally; electron-builder runs through npx.
+    Only the reviewed locked Electron Builder can be used.
 #>
 param(
     [string]$Version,
@@ -23,20 +23,11 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $GuiDir = Join-Path $RepoRoot 'gui'
 $ReleaseDir = Join-Path $RepoRoot 'release'
-$StagingRoot = Join-Path ([IO.Path]::GetTempPath()) 'expedient-employment-builder'
+$StagingRoot = Join-Path ([IO.Path]::GetTempPath()) ('expedient-employment-builder-' + [Guid]::NewGuid().ToString('N'))
 $PythonRuntimeDir = Join-Path $RepoRoot 'python-runtime'
 
-if (Test-Path -LiteralPath $StagingRoot) {
-    $resolvedStageRoot = (Resolve-Path -LiteralPath $StagingRoot).Path
-    $resolvedTempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
-    if (
-        -not $resolvedStageRoot.StartsWith($resolvedTempRoot, [StringComparison]::OrdinalIgnoreCase) -or
-        (Split-Path -Leaf $resolvedStageRoot) -ne 'expedient-employment-builder'
-    ) {
-        throw "Refusing to remove unexpected build staging path: $resolvedStageRoot"
-    }
-    Remove-Item -LiteralPath $resolvedStageRoot -Recurse -Force
-}
+& node (Join-Path $RepoRoot 'packaging\verify-builder.cjs')
+if ($LASTEXITCODE -ne 0) { throw 'Release tooling did not pass the locked builder check.' }
 New-Item -ItemType Directory -Path $StagingRoot | Out-Null
 
 # --- Resolve the app version from gui/package.json ---------------------------
@@ -51,10 +42,12 @@ Write-Host "Building Expedient Employment $Version"
 Push-Location $GuiDir
 try {
     if (-not (Test-Path (Join-Path $GuiDir 'node_modules'))) {
-        Write-Host 'Installing GUI dependencies (npm install)...'
-        & npm install
-        if ($LASTEXITCODE -ne 0) { throw 'npm install failed in gui/.' }
+        Write-Host 'Installing reviewed GUI dependencies (npm ci)...'
+        & npm ci
+        if ($LASTEXITCODE -ne 0) { throw 'npm ci failed in gui/.' }
     }
+    & node (Join-Path $RepoRoot 'packaging\verify-builder.cjs') --installed
+    if ($LASTEXITCODE -ne 0) { throw 'Installed release tooling did not pass verification.' }
     if (-not $SkipOnlyCliInstall) {
         Write-Host 'Installing pinned only-cli runtime without optional fingerprint transport...'
         & npm run only-cli:install
@@ -98,7 +91,7 @@ try {
             }
             Remove-Item -LiteralPath $resolvedStage -Recurse -Force
         }
-        & npx --yes electron-builder --config electron-builder.yml --win dir zip "--config.directories.output=$StagingRoot"
+        & (Join-Path $GuiDir 'node_modules\.bin\electron-builder.cmd') --config electron-builder.yml --win dir zip "--config.directories.output=$StagingRoot"
         if ($LASTEXITCODE -eq 0) {
             $builderSucceeded = $true
             break
@@ -180,7 +173,7 @@ $resolvedStageRoot = (Resolve-Path -LiteralPath $StagingRoot).Path
 $resolvedTempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
 if (
     $resolvedStageRoot.StartsWith($resolvedTempRoot, [StringComparison]::OrdinalIgnoreCase) -and
-    (Split-Path -Leaf $resolvedStageRoot) -eq 'expedient-employment-builder'
+    (Split-Path -Leaf $resolvedStageRoot) -match '^expedient-employment-builder-[a-f0-9]{32}$'
 ) {
     Remove-Item -LiteralPath $resolvedStageRoot -Recurse -Force
 }

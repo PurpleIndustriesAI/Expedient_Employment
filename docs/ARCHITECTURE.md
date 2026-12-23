@@ -76,9 +76,9 @@ These are original MIT modules. They provide the useful orchestration and data-e
 
 ## Assistant
 
-`job_pipeline/assistant.py` persists conversations, messages, queue state, attachments, tool events, and retry relationships. Provider adapters receive bounded message history and the broker's tool schemas. A completion loop is capped at eight tool rounds.
+`job_pipeline/assistant.py` persists conversations, messages, queue state, attachments, tool events, and retry relationships. Provider adapters can offer one bounded tool call on a fresh conversation with direct owner text. Public tool results and approved image material are analyzed without tool schemas or dispatch. Subsequent messages in the same evidence conversation remain without tools.
 
-Image bytes remain local by default. Sharing an attachment with a configured provider requires the request's explicit image-upload flag. Attachments are content-addressed and bounded by type, count, and size.
+Private job matching and drafting use the dedicated evidence boundary, not the assistant. Image bytes remain local by default. Sharing an attachment with a configured provider requires the request's explicit image-upload flag. Attachments are content-addressed and bounded by type, count, and size.
 
 ## Scheduler
 

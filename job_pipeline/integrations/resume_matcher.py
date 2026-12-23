@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import mimetypes
 import uuid
 from dataclasses import dataclass, field
@@ -11,6 +12,8 @@ from typing import Any, Callable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+
+from ..evidence_boundary import ATS_UNAVAILABLE, advisory_keywords
 
 
 class ResumeMatcherError(RuntimeError):
@@ -72,6 +75,8 @@ class ResumeMatcherClient:
         body: bytes | None,
         headers: dict[str, str],
     ) -> dict[str, Any]:
+        if method != "GET":
+            raise ResumeMatcherError(ATS_UNAVAILABLE)
         request = Request(self.base_url + path, data=body, method=method, headers=headers)
         try:
             with urlopen(request, timeout=self.timeout) as response:  # nosec B310
@@ -102,6 +107,8 @@ class ResumeMatcherClient:
 
     def upload_resume(self, path: Path) -> str:
         """Upload one explicitly authorized resume using multipart/form-data."""
+        if self._transport == self._default_transport:
+            raise ResumeMatcherError(ATS_UNAVAILABLE)
         if not path.exists():
             raise FileNotFoundError(f"Resume not found: {path}")
         boundary = "----JobPipeline" + uuid.uuid4().hex
@@ -144,27 +151,29 @@ class ResumeMatcherClient:
             "/resumes/improve/preview",
             {"resume_id": resume_id, "job_id": job_id},
         )
-        ats = data.get("data", {}).get("ats_score")
+        wrapped = data.get("data")
+        ats = wrapped.get("ats_score") if isinstance(wrapped, dict) else None
         if not isinstance(ats, dict):
             raise ResumeMatcherError("Resume-Matcher preview did not include ats_score.")
-        try:
-            score = float(ats.get("overall_score", 0))
-        except (TypeError, ValueError) as exc:
-            raise ResumeMatcherError("Resume-Matcher returned an invalid ATS score.") from exc
-        sub_scores = ats.get("sub_scores") if isinstance(ats.get("sub_scores"), dict) else {}
-        try:
-            projected_sub_scores = {str(key): float(value) for key, value in sub_scores.items()}
-        except (TypeError, ValueError) as exc:
-            raise ResumeMatcherError("Resume-Matcher returned invalid ATS sub-scores.") from exc
 
-        def _strings(field_name: str) -> list[str]:
-            values = ats.get(field_name, [])
-            return [str(value) for value in values] if isinstance(values, list) else []
+        def validated_score(value: object) -> float:
+            if type(value) not in (float, int) or not math.isfinite(value) or not 0 <= value <= 100:
+                raise ResumeMatcherError("Resume-Matcher returned an invalid ATS score.")
+            return float(value)
 
+        score = validated_score(ats.get("overall_score"))
+        sub_scores = ats.get("sub_scores", {})
+        if not isinstance(sub_scores, dict) or len(sub_scores) > 24:
+            raise ResumeMatcherError("Resume-Matcher returned invalid ATS sub-scores.")
+        projected_sub_scores = {
+            key: validated_score(value) for key, value in sub_scores.items()
+            if isinstance(key, str) and 0 < len(key) <= 48
+            and key.isascii() and key.replace("_", "").isalnum()
+        }
         return ATSAssessment(
-            overall_score=max(0.0, min(100.0, score)),
+            overall_score=score,
             sub_scores=projected_sub_scores,
-            missing_keywords=_strings("missing_keywords"),
-            injectable_keywords=_strings("injectable_keywords"),
-            recommendations=_strings("recommendations"),
+            missing_keywords=advisory_keywords(ats.get("missing_keywords")),
+            injectable_keywords=advisory_keywords(ats.get("injectable_keywords")),
+            recommendations=[],
         )

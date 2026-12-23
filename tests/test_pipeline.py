@@ -1853,7 +1853,7 @@ class PipelineTests(unittest.TestCase):
             }}}
 
         with tempfile.TemporaryDirectory() as temp:
-            resume = Path(temp) / "resume.docx"
+            resume = Path(temp) / "synthetic_resume.docx"
             resume.write_bytes(b"test resume")
             client = ResumeMatcherClient(transport=transport)
             self.assertTrue(client.health())
@@ -1870,8 +1870,8 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(ResumeMatcherError):
             ResumeMatcherClient("https://public.example/api/v1")
 
-    def test_low_resume_matcher_preview_routes_agent_b_to_review(self) -> None:
-        """Use weak external ATS evidence as a review gate, never as a silent rejection."""
+    def test_low_resume_matcher_preview_cannot_change_agent_b_decision(self) -> None:
+        """Unverified ATS grades cannot silently authorize or block a role."""
         job = job_from_fixture(self.fixtures[0])
         match = score_job(job, self.profile)
         finding = RecruiterAgent().inspect(job, fresh_days=3650)
@@ -1883,10 +1883,11 @@ class PipelineTests(unittest.TestCase):
             fresh_days=3650,
             resume_matcher={"overall_score": 45, "missing_keywords": ["Workday"]},
         )
-        self.assertEqual(analysis.recommendation, "review")
-        self.assertIn("Resume-Matcher missing keyword: Workday", analysis.gaps)
+        self.assertEqual(analysis.recommendation, "apply")
+        self.assertNotIn("Resume-Matcher missing keyword: Workday", analysis.gaps)
+        self.assertIsNone(analysis.resume_matcher)
 
-    def test_resume_matcher_outage_preserves_agent_b_review(self) -> None:
+    def test_resume_matcher_compatibility_flags_preserve_agent_b_review(self) -> None:
         """Do not let optional ATS-service downtime erase deterministic decisions."""
         job = job_from_fixture(self.fixtures[0])
         with tempfile.TemporaryDirectory() as temp:
@@ -1896,7 +1897,8 @@ class PipelineTests(unittest.TestCase):
             with JobStore(database) as store:
                 store.upsert_job(job)
                 store.upsert_match(score_job(job, self.profile))
-            discovery = ROOT / "data" / "agent_a_discovery.json"
+            write_json(temp_path / "config/profile.json", self.profile)
+            discovery = temp_path / "data" / "agent_a_discovery.json"
             prior_discovery = discovery.read_text(encoding="utf-8") if discovery.exists() else None
             write_json(discovery, {
                 "locations": [],
@@ -1905,10 +1907,6 @@ class PipelineTests(unittest.TestCase):
                     "candidate_dispositions": [verified_disposition(job, 80.0)],
                 },
             })
-
-            class DownMatcher:
-                def health(self):
-                    raise ResumeMatcherError("service unavailable")
 
             args = SimpleNamespace(
                 min_score=None,
@@ -1923,8 +1921,9 @@ class PipelineTests(unittest.TestCase):
                 output=output,
             )
             try:
-                with patch("job_pipeline.cli.ResumeMatcherClient", return_value=DownMatcher()):
-                    self.assertEqual(command_agent_b(args, ROOT), 0)
+                with patch("job_pipeline.integrations.resume_matcher.urlopen") as transport:
+                    self.assertEqual(command_agent_b(args, temp_path), 0)
+                    transport.assert_not_called()
             finally:
                 if prior_discovery is None:
                     discovery.unlink(missing_ok=True)
@@ -1934,7 +1933,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(reviews["records"]), 1)
         self.assertEqual(reviews["records"][0]["analysis"]["recommendation"], "review")
         self.assertEqual(reviews["agent_c_handoffs"], [])
-        self.assertIn("service unavailable", reviews["records"][0]["resume_matcher_error"])
+        self.assertIn("private résumé upload is disabled", reviews["records"][0]["resume_matcher_error"])
 
     def test_strict_hourly_recency_preserves_date_only_uncertainty(self) -> None:
         """Do not turn a boundary-crossing calendar date into a false 24-hour claim."""
@@ -2156,7 +2155,8 @@ class PipelineTests(unittest.TestCase):
         )
         plan = analysis.tailoring
         self.assertIn("Greenhouse ATS", plan["priority_keywords_supported_by_resume"])
-        self.assertIn("Workday", plan["do_not_add_without_resume_evidence"])
+        self.assertNotIn("Workday", plan["priority_keywords_supported_by_resume"])
+        self.assertEqual(plan["external_recommendations_for_review"], [])
         self.assertFalse(plan["auto_edit_performed"])
         self.assertTrue(plan["required_human_review"])
 

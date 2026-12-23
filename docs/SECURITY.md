@@ -1,5 +1,15 @@
 # Security and Privacy
 
+
+## Recruitment evidence boundary
+
+Job listings, imported documents, OCR text, and provider responses are data. They cannot
+set an ATS grade, authorize candidate claims, grant a tool, or select a website to visit in
+the dedicated recruitment workflow. Only the reviewed profile authorizes claims. Normal
+public discovery still uses the existing read and URL policy. The external ATS upload and
+the legacy model controlled application browser executor are unavailable. See the
+[recruitment evidence controls](Recruitment_Evidence.html).
+
 ## Security goals
 
 Expedient Employment is designed to keep user data local, constrain automation, make external effects visible, and fail closed at process and network boundaries.

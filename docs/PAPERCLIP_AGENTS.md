@@ -84,7 +84,7 @@ Do not put demographic, disability, veteran, or other voluntary self-identificat
 For a safe offline contract test that never opens a site or submits anything:
 
 ```powershell
-.\run.ps1 agent-demo --resume "C:\path\to\resume.docx"
+.\run.ps1 agent-demo --resume "C:\path\to\synthetic_resume.docx"
 ```
 
 Expected final state: Agent A identifies the aligned fixture, Agent B recommends it, and Agent C returns `awaiting_review` with `approval=pending`.
@@ -95,7 +95,7 @@ Expected final state: Agent A identifies the aligned fixture, Agent B recommends
 |---|---|---|---|
 | `agent-a-find` | corrected resume, search objective | verified jobs, scores, report, `agent_a_discovery.json`, `agent_a_findings.json` | One JobSpy attempt per board; WebClaw search, optional AWB visible-text recovery, employer resolution, and active-page verification |
 | `agent-a` | stored jobs, matches | `data/agent_a_findings.json` | None |
-| `agent-b --job-id JOB_ID` | stored job, match, Agent A finding | `data/agent_b_reviews.json` | None unless `--live`; Resume-Matcher additionally requires explicit upload consent |
+| `agent-b --job-id JOB_ID` | stored job, match, Agent A finding | `data/agent_b_reviews.json` | None unless `--live`; external ATS upload is unavailable |
 | `agent-c JOB_ID` | Agent B review, private profile, corrected resume path | `data/application_packets/JOB_ID.json` | Never submits |
 | `agent-c-browser JOB_ID` | private packet | pending receipt and dry-run plan | None unless `--execute`; `--submit` also requires exact `fill_and_submit` approval |
 | `agent-demo` | fixture jobs, corrected resume | demo database, private fixture packet, `reports/agent_demo.json` | None |
@@ -115,7 +115,7 @@ Expected final state: Agent A identifies the aligned fixture, Agent B recommends
 - Agent Web Browser is stopped or not authenticated: retain the WebClaw path and record AWB as unavailable.
 - Any AWB arbitrary-navigation, JavaScript, extension-mutation, or write flag is enabled: refuse the AWB integration.
 - Resume-Matcher unavailable: keep the deterministic Agent B result and record that external ATS evidence was not produced.
-- Resume-Matcher ATS preview below 60: route an otherwise eligible job to `review`, not an automatic rejection.
+- Outside ATS grades never modify application decisions. Recheck a deterministic match from the owner reviewed profile.
 - Approval packet hash, URL, job ID, action, reviewer, timestamp, or expiry fails validation: browser-use does not import or run.
 - `fill_only` approval: browser-use has no click, keyboard-submit, dropdown-selection, or JavaScript action; choice controls return to the human.
 - No employer success receipt: never mark the role applied.

@@ -37,7 +37,7 @@ class ApplicationDashboardTests(unittest.TestCase):
                         "identity_key": job_identity_from_fields("Legacy Co", "Talent Coordinator"),
                         "company": "Legacy Co",
                         "title": "Talent Coordinator",
-                        "applied_at": "2026-07-20T10:00:00+00:00",
+                        "applied_at": "2026-08-01T10:00:00+00:00",
                         "job_ids": [],
                         "urls": [],
                     },

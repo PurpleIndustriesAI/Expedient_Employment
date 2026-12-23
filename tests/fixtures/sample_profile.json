@@ -1,8 +1,8 @@
 {
   "candidate": {
-    "name": "Alex Rivera",
+    "name": "Synthetic recruiting candidate",
     "location": "San Jose, CA",
-    "summary": "Recruiting operations and candidate-experience professional with high-volume technical recruiting coordination, global onboarding, ATS ownership, cross-functional program delivery, and project/operations experience across Meta, Intrinsic, Verily, LinkedIn, Google, and growth-stage teams.",
+    "summary": "Synthetic profile for comparing recruiting coordination, scheduling, reporting, and applicant tracking requirements.",
     "years_experience": 10,
     "target_roles": [
       "Recruiting Coordinator",
@@ -30,7 +30,11 @@
       "Bay Area",
       "Silicon Valley"
     ],
-    "accepted_work_modes": ["remote", "hybrid", "onsite"],
+    "accepted_work_modes": [
+      "remote",
+      "hybrid",
+      "onsite"
+    ],
     "skills": [
       "recruiting coordination",
       "recruiting operations",
@@ -83,27 +87,27 @@
     "evidence": [
       {
         "skill": "high-volume interview scheduling",
-        "evidence": "Organized more than 100 virtual interviews weekly at Verily using Greenhouse and G Suite."
+        "evidence": "Synthetic example of documented work involving high-volume interview scheduling."
       },
       {
         "skill": "recruiting operations",
-        "evidence": "Managed requisition intake, job publishing, candidate communication, and ATS accuracy across multiple technology organizations."
+        "evidence": "Synthetic example of documented work involving recruiting operations."
       },
       {
         "skill": "global onboarding",
-        "evidence": "Coordinated pre-start and Day One communications across teams in Munich, Singapore, and Mountain View."
+        "evidence": "Synthetic example of documented work involving global onboarding."
       },
       {
         "skill": "candidate experience",
-        "evidence": "Served as an onsite recruiting concierge and coordinated campus navigation and interview transitions at Meta."
+        "evidence": "Synthetic example of documented work involving candidate experience."
       },
       {
         "skill": "process improvement",
-        "evidence": "Built an AI-driven recruiting knowledge hub and redesigned team databases, panel frameworks, dashboards, and guides."
+        "evidence": "Synthetic example of documented work involving process improvement."
       },
       {
         "skill": "stakeholder management",
-        "evidence": "Partnered with recruiters, hiring managers, engineering, HR, sales, marketing, finance, and global operations teams."
+        "evidence": "Synthetic example of documented work involving stakeholder management."
       }
     ],
     "exclude_title_terms": [
@@ -128,8 +132,6 @@
     "ai_blend_weight": 0.3
   },
   "source": {
-    "resume_file_name": "Alex Rivera Resume.docx",
-    "profile_generated_on": "2026-07-20",
-    "contact_details_included": false
+    "profile_kind": "synthetic_fixture"
   }
 }

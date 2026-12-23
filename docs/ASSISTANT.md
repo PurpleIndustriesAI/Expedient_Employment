@@ -26,7 +26,7 @@ Conversation state remains in the local control data directory and survives app 
 6. Tool results return to the provider as structured content.
 7. The final assistant message and tool events are persisted.
 
-The loop stops after eight tool rounds to prevent runaway conversations.
+A fresh direct request can use one brokered tool. Results are evidence, so the summary and subsequent conversation turns cannot dispatch a tool. An attached image also starts an evidence conversation. Start a fresh conversation for another explicit action.
 
 ## Tool access
 

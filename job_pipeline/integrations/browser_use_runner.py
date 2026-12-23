@@ -1,12 +1,7 @@
-"""Approval-gated browser-use adapter for Agent C.
-
-Dry-run planning is dependency-free. Actual browser control is imported only
-after an approval receipt is validated against the exact private packet.
-"""
+"""Private Agent C dry run and review receipts. No live browser control."""
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -14,6 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from ..evidence_boundary import BROWSER_UNAVAILABLE
 from ..util import read_json, utc_now, write_json
 
 
@@ -226,24 +222,6 @@ class BrowserUseRunner:
             created_at=utc_now(),
         )
 
-    def _task(self, requested_action: str) -> str:
-        submit_instruction = (
-            "After reviewing every field against the secure candidate data, submit once and verify the confirmation page."
-            if requested_action == "fill_and_submit"
-            else (
-                "Fill text fields and upload the resume, but do not click anything. "
-                "Report dropdown, radio, checkbox, multi-step, and final Submit/Apply controls for human completion."
-            )
-        )
-        return f"""Open {self.job_url} and process the application for {self.job.get('title', 'the role')}.
-Use only the domain-scoped secure candidate data and the supplied resume. Never invent an answer.
-Handle text, textarea, dropdown, radio, checkbox, file-upload, and multi-step controls.
-For demographic, criminal-history, or any unknown/ambiguous question, stop and report the exact question.
-Do not bypass CAPTCHA, bot detection, access controls, or site terms.
-{submit_instruction}
-Return a concise list of fields filled, unresolved questions, the final URL, and whether submission occurred.
-"""
-
     @staticmethod
     def tool_exclusions(requested_action: str) -> list[str]:
         """Remove every generic submission path when approval is fill-only."""
@@ -260,59 +238,5 @@ Return a concise list of fields filled, unresolved questions, the final URL, and
         model: str = "gpt-4.1",
         max_steps: int = 40,
     ) -> dict[str, Any]:
-        """Run browser-use only after exact packet/action approval is validated."""
-        self.validate_execution(approval_path, requested_action)
-        candidate = self.packet.get("candidate", {})
-        resume_value = str(candidate.get("resume_path") or "").strip()
-        resume_path = Path(resume_value) if resume_value else None
-        try:
-            from browser_use import Agent, BrowserProfile, ChatOpenAI, Tools
-        except ImportError as exc:
-            raise BrowserUseError(
-                "browser-use is not installed. Run scripts/install-agent-integrations.ps1 -BrowserUse."
-            ) from exc
-        catalog = self.packet.get("form_answer_catalog")
-        if not isinstance(catalog, dict):
-            catalog = build_form_answer_catalog(candidate)
-        secure_values = {
-            key: str(value)
-            for key, value in catalog["known_fields"].items()
-            if value not in (None, "")
-        }
-        available_files: list[str] = []
-        if resume_path is not None and resume_path.exists():
-            secure_values["resume_path"] = str(resume_path.resolve())
-            available_files.append(str(resume_path.resolve()))
-        for raw_path in candidate.get("upload_paths", []):
-            if str(raw_path).strip():
-                available_files.append(str(Path(str(raw_path)).resolve()))
-        profile = BrowserProfile(
-            allowed_domains=[self.allowed_domain],
-            headless=False,
-            keep_alive=False,
-            disable_security=False,
-        )
-        tools = Tools(exclude_actions=self.tool_exclusions(requested_action))
-        llm = ChatOpenAI(model=model, temperature=0.0)
-        agent = Agent(
-            task=self._task(requested_action),
-            llm=llm,
-            browser_profile=profile,
-            tools=tools,
-            sensitive_data={self.allowed_domain: secure_values},
-            available_file_paths=available_files,
-            max_actions_per_step=1,
-            use_judge=True,
-        )
-
-        async def _run() -> Any:
-            return await agent.run(max_steps=max(1, min(max_steps, 80)))
-
-        history = asyncio.run(_run())
-        final_result = history.final_result() if hasattr(history, "final_result") else str(history)
-        return {
-            "job_id": self.job_id,
-            "requested_action": requested_action,
-            "completed_at": utc_now(),
-            "result": final_result,
-        }
+        """Keep model controlled read and write authority separate; never execute."""
+        raise BrowserUseError(BROWSER_UNAVAILABLE)

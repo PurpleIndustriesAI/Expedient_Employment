@@ -1,4 +1,4 @@
-"""Read DOCX resumes locally and remove contact details before model use."""
+"""Read supported DOCX text for an inert preview, not as approved evidence."""
 
 from __future__ import annotations
 
@@ -7,10 +7,31 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
+from .evidence_boundary import SourceEvidence, SourceKind
 from .util import normalize_space, unique_preserving_order
 
 
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+MAX_DOCX_BYTES = 20 * 1024 * 1024
+MAX_WORD_XML_BYTES = 2 * 1024 * 1024
+_EXCLUDED_WORD_TREE = frozenset(f"{WORD_NS}{tag}" for tag in (
+    "del", "moveFrom", "drawing", "pict", "object", "txbxContent", "instrText", "fldSimple",
+    "commentRangeStart", "commentRangeEnd", "commentReference", "rPr", "pPr",
+))
+
+
+def _run_hidden(node: ElementTree.Element) -> bool:
+    if node.tag != f"{WORD_NS}r":
+        return False
+    properties = node.find(f"{WORD_NS}rPr")
+    if properties is None:
+        return False
+    for key in ("vanish", "specVanish", "webHidden"):
+        for flag in properties.findall(f"{WORD_NS}{key}"):
+            if flag.get(f"{WORD_NS}val", "true").casefold() not in {"0", "false", "off"}:
+                return True
+    return False
+
 
 
 class ResumeError(RuntimeError):
@@ -20,37 +41,72 @@ class ResumeError(RuntimeError):
 def extract_docx_text(path: Path) -> str:
     """Extract paragraphs and table-cell text from DOCX in document order."""
     if not path.exists():
-        raise ResumeError(f"Resume not found: {path}")
+        raise ResumeError("Selected resume not found.")
     if path.suffix.casefold() != ".docx":
         raise ResumeError("The resume must be a .docx file.")
 
     try:
+        if path.stat().st_size > MAX_DOCX_BYTES:
+            raise ResumeError("DOCX exceeds the archive limit.")
         with zipfile.ZipFile(path) as archive:
-            xml = archive.read("word/document.xml")
-    except (zipfile.BadZipFile, KeyError, OSError) as exc:
-        raise ResumeError(f"Could not read DOCX: {exc}") from exc
+            members = [entry for entry in archive.infolist() if entry.filename == "word/document.xml"]
+            if len(members) != 1 or members[0].file_size > MAX_WORD_XML_BYTES:
+                raise ResumeError("DOCX document XML is missing, ambiguous or exceeds the limit.")
+            with archive.open(members[0]) as document:
+                xml = document.read(MAX_WORD_XML_BYTES + 1)
+            if len(xml) > MAX_WORD_XML_BYTES:
+                raise ResumeError("DOCX document XML exceeds the limit.")
+    except (zipfile.BadZipFile, KeyError, OSError, RuntimeError) as exc:
+        if isinstance(exc, ResumeError):
+            raise
+        raise ResumeError("Selected DOCX could not be read.") from None
 
-    if b"<!DOCTYPE" in xml.upper() or b"<!ENTITY" in xml.upper():
+    try:
+        markup = xml.decode("utf-8-sig")
+    except UnicodeError:
+        raise ResumeError("DOCX document XML must use UTF 8.") from None
+    if "\x00" in markup or "<!DOCTYPE" in markup.upper() or "<!ENTITY" in markup.upper():
         raise ResumeError("Word document XML declarations are not allowed.")
 
     try:
         # DTD and entity declarations are rejected before the parser sees the bytes.
-        root = ElementTree.fromstring(xml)  # nosec B314
-    except ElementTree.ParseError as exc:
-        raise ResumeError(f"Invalid Word document XML: {exc}") from exc
+        root = ElementTree.fromstring(markup)  # nosec B314
+    except (ElementTree.ParseError, ValueError):
+        raise ResumeError("Invalid Word document XML.") from None
+
+    body = root.find(f"{WORD_NS}body")
+    if root.tag != f"{WORD_NS}document" or body is None:
+        raise ResumeError("Selected DOCX does not contain a Word document body.")
+
+    def readable(start: ElementTree.Element):
+        pending = [start]
+        while pending:
+            node = pending.pop()
+            if node.tag in _EXCLUDED_WORD_TREE or _run_hidden(node):
+                continue
+            yield node
+            pending.extend(reversed(list(node)))
 
     lines: list[str] = []
-    for paragraph in root.iter(f"{WORD_NS}p"):
+    for paragraph in readable(body):
+        if paragraph.tag != f"{WORD_NS}p":
+            continue
         fragments: list[str] = []
-        for node in paragraph.iter():
+        for node in readable(paragraph):
             if node.tag == f"{WORD_NS}t" and node.text:
                 fragments.append(node.text)
             elif node.tag == f"{WORD_NS}tab":
                 fragments.append("\t")
-        line = normalize_space("".join(fragments))
-        if line and (not lines or line != lines[-1]):
-            lines.append(line)
-    return "\n".join(lines)
+            elif node.tag in {f"{WORD_NS}br", f"{WORD_NS}cr"}:
+                fragments.append("\n")
+        for fragment in "".join(fragments).splitlines():
+            line = normalize_space(fragment)
+            if line and (not lines or line != lines[-1]):
+                lines.append(line)
+    try:
+        return SourceEvidence.read(SourceKind.RESUME_DOCX_TEXT, "\n".join(lines)).text
+    except ValueError as exc:
+        raise ResumeError(str(exc)) from None
 
 
 def redact_contact_details(text: str) -> str:
@@ -66,7 +122,7 @@ def redact_contact_details(text: str) -> str:
 
 
 def resume_context(path: Path | None) -> str:
-    """Return redacted resume text for in-memory scoring, or an empty string if omitted."""
+    """Return redacted text for an inert preview, or empty if omitted."""
     if not path:
         return ""
     return redact_contact_details(extract_docx_text(path))
@@ -102,6 +158,7 @@ def resume_terms(text: str) -> list[str]:
     found = [
         term
         for term in catalog
-        if any(alias in normalized for alias in aliases.get(term, (term.casefold(),)))
+        if any(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", normalized)
+               for alias in aliases.get(term, (term.casefold(),)))
     ]
     return unique_preserving_order(found)

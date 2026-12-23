@@ -11,10 +11,11 @@ from urllib.parse import urlsplit
 
 from .discovery_fallback import direct_application_domain
 from .integrations.browser_use_runner import build_form_answer_catalog
+from .evidence_boundary import POLICY
 from .jobs import Job, normalize_webclaw_job, validate_job
-from .matching import MatchResult
+from .matching import MatchResult, score_job
 from .tailoring import build_tailoring_plan
-from .util import normalize_space, read_json, utc_now, write_json
+from .util import normalize_space, read_json, utc_now, write_json_atomic
 from .webclaw import WebClawClient, WebClawError
 
 
@@ -248,6 +249,7 @@ class MatchAnalystAgent:
         client: WebClawClient | None = None,
         resume_matcher: dict[str, Any] | None = None,
         now: datetime | None = None,
+        candidate_profile: dict[str, Any] | None = None,
     ) -> MatchAnalysis:
         """Review stored facts, optionally re-scrape the page, and issue a decision."""
         current_job = job
@@ -325,7 +327,15 @@ class MatchAnalystAgent:
         if verified_finding.fresh is False:
             blockers.append("The stated posting date is outside the configured freshness window.")
 
-        if blockers or match.final_score < threshold:
+        # Do not revive a persisted model blend. Production Agent B supplies the
+        # owner profile and recomputes from verified source before any recommendation.
+        legacy_model_score = match.ai_score is not None or match.final_score != match.deterministic_score
+        if candidate_profile is not None:
+            match = score_job(current_job, candidate_profile)
+        elif legacy_model_score:
+            blockers.append("Scoring needs a fresh evidence only review.")
+
+        if blockers or match.deterministic_score < threshold:
             recommendation = "skip"
         elif verified_finding.fresh is None:
             recommendation = "review"
@@ -378,33 +388,11 @@ class MatchAnalystAgent:
             insights.append(
                 "Manual review required because independent posting-legitimacy signals conflict."
             )
-        if resume_matcher:
-            try:
-                ats_score = float(resume_matcher.get("overall_score", 0))
-            except (TypeError, ValueError):
-                ats_score = 0.0
-            insights.append(
-                f"Resume-Matcher tailoring-preview ATS score: {ats_score:.1f}/100."
-            )
-            missing = [
-                normalize_space(str(value))
-                for value in resume_matcher.get("missing_keywords", [])
-                if normalize_space(str(value))
-            ]
-            if missing:
-                insights.append("ATS keyword gaps: " + ", ".join(missing[:5]) + ".")
-                analysis_gaps.extend(
-                    f"Resume-Matcher missing keyword: {value}" for value in missing
-                )
-            # The upstream score is calculated during a tailoring preview, so it
-            # is evidence rather than a replacement for the original-resume score.
-            if recommendation == "apply" and ats_score < 60:
-                recommendation = "review"
-                insights.append("Manual review required because the external ATS preview is below 60.")
-
-        tailoring = build_tailoring_plan(current_job, match, resume_matcher)
+        if resume_matcher is not None:
+            insights.append("External ATS material is unverified and did not affect this decision.")
+        tailoring = build_tailoring_plan(current_job, match)
         return MatchAnalysis(
-            score=match.final_score,
+            score=match.deterministic_score,
             fit_label=match.fit_label,
             recommendation=recommendation,
             live_verified=live_verified,
@@ -419,7 +407,7 @@ class MatchAnalystAgent:
             insights=insights,
             blockers=blockers,
             discrepancies=discrepancies,
-            resume_matcher=resume_matcher,
+            resume_matcher=None,
             posting_intelligence=posting_intelligence or None,
         )
 
@@ -474,6 +462,9 @@ class ApplicationAgent:
         resume_path: Path | None,
         packet_dir: Path,
         handoff: dict[str, Any] | None = None,
+        approved_match: MatchResult | None = None,
+        operation_id: str = "",
+        selected_resume_sha256: str = "",
     ) -> ApplicationDraft:
         """Write one private, review-required packet without inventing missing answers."""
         contact = dict(application_profile.get("contact", {}))
@@ -492,7 +483,18 @@ class ApplicationAgent:
         if resume_path is None or not resume_path.exists():
             unresolved.append("resume_file")
 
-        tailoring_plan = dict(analysis.tailoring or {})
+        # The saved analysis is not authority to create resume claims.
+        claim_skills: list[str] = []
+        claim_evidence: list[str] = []
+        tailoring_plan: dict[str, Any] = {}
+        if (
+            approved_match is not None and approved_match.job_id == job.id
+            and approved_match.ai_score is None
+            and approved_match.final_score == approved_match.deterministic_score
+        ):
+            claim_skills = approved_match.matched_skills
+            claim_evidence = approved_match.matched_evidence
+            tailoring_plan = build_tailoring_plan(job, approved_match)
         tailoring_notes = [
             *list(tailoring_plan.get("summary_focus", []))[:2],
             *list(tailoring_plan.get("evidence_bullets", []))[:2],
@@ -500,6 +502,9 @@ class ApplicationAgent:
         ]
         packet = {
             "schema_version": 2,
+            "evidence_policy": POLICY,
+            "operation_id": operation_id,
+            "selected_resume_sha256": selected_resume_sha256,
             "job": {
                 "id": job.id,
                 "title": job.title,
@@ -530,9 +535,9 @@ class ApplicationAgent:
                 "direct_domain_verified": analysis.direct_domain_verified,
                 "verified_at": analysis.verified_at,
                 "freshness": analysis.freshness,
-                "matched_skills": analysis.matched_skills,
-                "matched_evidence": analysis.matched_evidence,
-                "gaps": analysis.gaps,
+                "matched_skills": claim_skills,
+                "matched_evidence": claim_evidence,
+                "gaps": approved_match.gaps if tailoring_plan and approved_match else [],
             },
             "tailoring_plan": tailoring_plan,
             "tailoring_notes": tailoring_notes,
@@ -543,7 +548,7 @@ class ApplicationAgent:
             "prepared_at": utc_now(),
         }
         packet_path = packet_dir / f"{job.id}.json"
-        write_json(packet_path, packet)
+        write_json_atomic(packet_path, packet)
         answered_fields = [
             *[f"contact.{key}" for key, value in contact.items() if value not in (None, "")],
             *[f"links.{key}" for key, value in links.items() if value not in (None, "")],

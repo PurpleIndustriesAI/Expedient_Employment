@@ -16,7 +16,7 @@ export default function Transcript({ messages, events, loading }: TranscriptProp
         <Bot className="h-8 w-8 text-cyan-300" aria-hidden="true" />
         <p className="mt-4 text-sm font-medium text-slate-200">Ready for a connection question.</p>
         <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
-          Ask the assistant to search, inspect a page with only-cli, process job data, or prepare a local application draft.
+          Ask the assistant to look up public job information. It can explain evidence but cannot act on it or open private application files.
         </p>
       </div>
     );
@@ -27,6 +27,7 @@ export default function Transcript({ messages, events, loading }: TranscriptProp
       {visible.map((message) => {
         const ownEvents = events.filter((event) => event.message_id === message.id && [
           'tool_start', 'tool_result', 'approval_required', 'browser_handoff_required', 'message_failed',
+          'evidence_tool_blocked', 'tool_batch_blocked',
         ].includes(event.event_type));
         const user = message.role === 'user';
         return (

@@ -1,4 +1,4 @@
-"""Broker specifications for bounded pipeline runs and local application drafts."""
+"""Broker specifications for bounded pipeline runs and public guidance."""
 
 from __future__ import annotations
 
@@ -107,15 +107,8 @@ class JobPipelineToolAdapter:
             output=output,
         )
 
-    @staticmethod
-    def _document_path(raw_path: str, label: str, suffix: str) -> Path:
-        path = Path(raw_path).expanduser().resolve()
-        if path.suffix.casefold() != suffix or not path.is_file():
-            raise ValueError(f"{label} must be an existing {suffix} file.")
-        return path
-
     def tool_specs(self) -> tuple[ToolSpec, ...]:
-        """Return unattended pipeline and local draft tool contracts."""
+        """Expose no application packet creation or submission to the broker."""
         def run_pipeline(arguments: dict[str, Any], _context: ToolContext) -> ToolResult:
             result = self._run(
                 [
@@ -142,27 +135,6 @@ class JobPipelineToolAdapter:
                 data=payload,
                 summary=f"Pipeline run: {result.status}, {saved} {noun} saved",
             )
-
-        def prepare_draft(arguments: dict[str, Any], _context: ToolContext) -> ToolResult:
-            job_id = str(arguments["job_id"])
-            if not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", job_id):
-                raise ValueError("Draft job identifier is invalid.")
-            resume = self._document_path(str(arguments["resume_path"]), "Resume", ".docx")
-            profile = self._document_path(
-                str(arguments["application_profile_path"]),
-                "Application profile",
-                ".json",
-            )
-            result = self._run(
-                [
-                    "agent-c",
-                    job_id,
-                    "--resume", str(resume),
-                    "--application-profile", str(profile),
-                ],
-                timeout_seconds=180,
-            )
-            return ToolResult(data=result.to_dict(), summary=f"Application draft: {result.status}")
 
         def find_benefits(arguments: dict[str, Any], _context: ToolContext) -> ToolResult:
             programs = find_programs(arguments.get("needs", ()), county=arguments.get("county", ""))
@@ -293,27 +265,5 @@ class JobPipelineToolAdapter:
                 timeout_seconds=910,
                 max_output_bytes=self.max_output_bytes,
             ),
-            ToolSpec(
-                name="jobs.application.prepare_draft",
-                description=(
-                    "Prepare a truthful local application packet from a reviewed Agent B "
-                    "handoff. This never fills or submits an employer form."
-                ),
-                policy=ToolPolicy.EXTERNAL_DRAFT,
-                input_schema={
-                    "type": "object",
-                    "properties": {
-                        "job_id": {"type": "string", "minLength": 8, "maxLength": 80},
-                        "resume_path": {"type": "string", "minLength": 1, "maxLength": 1024},
-                        "application_profile_path": {
-                            "type": "string", "minLength": 1, "maxLength": 1024
-                        },
-                    },
-                    "required": ["job_id", "resume_path", "application_profile_path"],
-                    "additionalProperties": False,
-                },
-                handler=prepare_draft,
-                timeout_seconds=190,
-                max_output_bytes=self.max_output_bytes,
-            ),
+
         )

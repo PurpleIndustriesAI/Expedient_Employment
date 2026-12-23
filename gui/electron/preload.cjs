@@ -12,6 +12,9 @@ contextBridge.exposeInMainWorld('api', {
     return () => ipcRenderer.removeListener('search:log', listener);
   },
   jobsRead: () => ipcRenderer.invoke('jobs:read'),
+  recruitmentRoles: () => ipcRenderer.invoke('recruitment:roles'),
+  recruitmentCoverage: (jobId) => ipcRenderer.invoke('recruitment:coverage', jobId),
+  recruitmentPrepare: (jobId, fingerprint) => ipcRenderer.invoke('recruitment:prepare', jobId, fingerprint),
   reportOpen: () => ipcRenderer.invoke('report:open'),
   applicationsRead: () => ipcRenderer.invoke('applications:read'),
   applicationsRefresh: () => ipcRenderer.invoke('applications:refresh'),

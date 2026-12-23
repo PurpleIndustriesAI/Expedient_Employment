@@ -10,7 +10,7 @@
 #   2. Run electron-builder for the selected platform targets.
 #
 # Artifacts land in release/ at the repository root.
-# Nothing is installed globally; electron-builder runs through npx.
+# Use the reviewed locked builder from the project, not an implicit npm download.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -42,17 +42,21 @@ if [ -z "$VERSION" ]; then
 fi
 echo "Building Expedient Employment $VERSION for $TARGET"
 
+node "$REPO_ROOT/packaging/verify-builder.cjs"
 cd "$GUI_DIR"
 if [ ! -d node_modules ]; then
-  echo "Installing GUI dependencies (npm install)..."
-  npm install
+  echo "Installing reviewed GUI dependencies (npm ci)..."
+  npm ci
 fi
+
+node "$REPO_ROOT/packaging/verify-builder.cjs" --installed
+npm run only-cli:install
 
 echo "Building the GUI (npm run build)..."
 npm run build
 
 echo "Running electron-builder (--$TARGET)..."
-npx --yes electron-builder --config electron-builder.yml "--$TARGET"
+./node_modules/.bin/electron-builder --config electron-builder.yml "--$TARGET"
 
 mkdir -p "$RELEASE_DIR"
 shopt -s nullglob

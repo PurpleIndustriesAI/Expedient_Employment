@@ -38,9 +38,7 @@ The script will:
 
 1. Install the pinned only-cli runtime and `tzdata==2026.3`, then run
    `npm run build` in `gui/` (installing GUI dependencies first if needed).
-2. Run `npx --yes electron-builder --config electron-builder.yml --win dir zip`
-   from `gui/`. Temporary Electron extraction is placed under the operating
-   system temporary directory so source-tree watchers cannot lock its rename.
+2. Verify an exact reviewed Electron Builder version and integrity in the GUI lockfile, then use its installed platform launcher. No implicit builder download is allowed. Temporary extraction uses a unique directory per run.
 3. Copy the portable zip to `release/ExpedientEmployment-portable-<version>.zip`.
 4. Locate ISCC.exe through default paths, PATH, or the Inno Setup uninstall
    registry entries, then compile `installer/windows.iss` into
@@ -74,13 +72,19 @@ into `resources/pipeline/` inside the packaged app:
 - `job_pipeline/` (without `__pycache__`)
 - `python-runtime/tzdata` (the pinned IANA timezone fallback, staged at the repository root)
 - `run.ps1`, `run.cmd`, `scripts/`
-- `config/*.json` (excluding `*.local.json` — user-private config never ships)
+- Explicit public config files only. The packaged candidate profile is a blank `profile.template.json`; it never replaces an existing `profile.json`.
 - `docs/`, `README.md`, `LICENSE`, `THIRD_PARTY_NOTICES.md`
 - the Git-pinned only-cli production runtime, installed with optional dependencies omitted
 
 Runtime data (`data/`, `reports/`, `logs/`) is never packaged; it is created at
 run time. Version 2.0.0 completed the installed-layout service, tool, shortcut,
 and scheduler verification tracked as ISSUES.md EE-9.
+
+## Current binary release gate
+
+The source version is 2.0.1. The checked source does not yet declare a reviewed exact Electron Builder dependency and SHA512 lock entry. Both scripts fail before running the builder until it is pinned and installed from the verified lockfile. Do not use an unpinned command to get around this check. The Windows installer additionally requires native Inno Setup 6, the pinned timezone dependency, and an installed smoke test. macOS DMG and Linux AppImage must be validated on their target operating systems. No installer, signed manifest, or Linux, Windows, or macOS native smoke result has been created by this source review. No Android/iOS package recipe is provided.
+
+On a clean checkout configure a new reviewed candidate profile explicitly before matching. On upgrades collect and confirm the operator's existing profile without uploading or replacing the private file; the embedded template is only a fallback.
 
 ## Suggested release checklist
 
