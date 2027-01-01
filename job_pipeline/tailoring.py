@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .prose_policy import policy_record, prepare_prose, audit_prose
 from .jobs import Job
 from .matching import MatchResult
 from .util import normalize_term, normalize_space, unique_preserving_order
@@ -65,6 +66,9 @@ def build_tailoring_plan(
         "gaps_to_address_truthfully": match.gaps[:8],
         "external_recommendations_for_review": recommendations[:8],
         "do_not_add_without_resume_evidence": unsupported[:12],
+        "applicant_prose_policy": policy_record(),
+        "draft_evidence_suggestions": [prepare_prose(x) for x in match.matched_evidence[:5]],
+        "draft_editorial_checks": [audit_prose(prepare_prose(x)) for x in match.matched_evidence[:5]],
         "source_resume_must_remain_unchanged": True,
         "auto_edit_performed": False,
         "required_human_review": True,

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "category": "editorial_quality",
+  "model": "GPT 6.2 Chat Thinking (ChatGPT)",
+  "date": "2027-01-01",
+  "topics": [
+    {
+      "id": "APPLICANT01",
+      "path": "AUTHOR_PERSPECTIVE.md",
+      "tags": [
+        "applicant_voice",
+        "first_person",
+        "no_dash",
+        "resume",
+        "education",
+        "source_evidence",
+        "review_gate"
+      ]
+    }
+  ]
+}

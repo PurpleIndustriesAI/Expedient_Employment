@@ -49,9 +49,9 @@
     },
     "README.md": {
       "mode": "100644",
-      "bytes": 13763,
-      "git_blob": "a35e15fac5adba56402e8f5ca8e693fbb62061d9",
-      "sha256": "840aa27fb4597125ff351d2b41d0f044c3bab8cb5a60ff02348ae73d76bc9467"
+      "bytes": 16074,
+      "git_blob": "ab05ed512ca60e82d8ff5d62711287c6d66c2e1c",
+      "sha256": "4afc126896aacb32e169f9f4d5ba7270b11b90a9550f758ec4776b67b0f1955a"
     },
     "THIRD_PARTY_NOTICES.md": {
       "mode": "100644",
@@ -1417,9 +1417,9 @@
     },
     "job_pipeline/tailoring.py": {
       "mode": "100644",
-      "bytes": 2444,
-      "git_blob": "ea51acf9d205d2fba903c26b3422f1df7b13e252",
-      "sha256": "d31dddec73766f3bf8672a5be01da1b7bbe6925b7ff8179dfb56cb68802be548"
+      "bytes": 2760,
+      "git_blob": "fe73b5cd57c194ab7fbb20950ca0240d5fadb9cb",
+      "sha256": "f065b898191a9e60287bd8af8c378a3a26ce84efab1eef80ad2559529e1c81a0"
     },
     "job_pipeline/tool_broker.py": {
       "mode": "100644",
@@ -1549,9 +1549,9 @@
     },
     "paperclip/agents/agent-c/AGENTS.md": {
       "mode": "100644",
-      "bytes": 1877,
-      "git_blob": "6c3a8563ec2cad8c34990ccebeb8a05be154a38d",
-      "sha256": "50c14fc2b50d1308e9b7e1137b8a004479628ca74a424ddb801b123980039a4b"
+      "bytes": 3196,
+      "git_blob": "2413c0871675d258f8b75ca2841d73421cd93b95",
+      "sha256": "c9546715283a0e3c00fbac0a093c7a4f77b3251134b88f2e0d0416548c1a9316"
     },
     "paperclip/agents/agent-c/HEARTBEAT.md": {
       "mode": "100644",
@@ -1870,6 +1870,30 @@
       "bytes": 4260,
       "git_blob": "8ee32b42672653ba09c7be6951310d87dc50caa4",
       "sha256": "c1315605b0aa75360d42508d753b49ac4b2840c967c3d5794bafa6a3cbc1bbd3"
+    },
+    "docs/AUTHOR_PERSPECTIVE.md": {
+      "mode": "100644",
+      "bytes": 1792,
+      "git_blob": "1d3b3e29f31e6349906c5b45cd9ef79fa70df318",
+      "sha256": "cf34222b525c66f37823cf22a1d69d38b8cf22e7cfcced5512083e6836d7c6a3"
+    },
+    "job_pipeline/prose_policy.py": {
+      "mode": "100644",
+      "bytes": 2928,
+      "git_blob": "3afbc8cee57bf280b1501aa8493e82034b905ed6",
+      "sha256": "8187aa4392b4aae9a30268d73b0c61a4c3b4945901f5b16a5622f31e3710f986"
+    },
+    "tests/test_prose_policy.py": {
+      "mode": "100644",
+      "bytes": 841,
+      "git_blob": "6a9f8862abf54e75657ada68ed0fe4ca664d01ca",
+      "sha256": "7d8208c0b9fa807b49e277363cfc426b0f7ea4a03154796fbd119790297c56c2"
+    },
+    "docs/PROSE_CATALOG.json": {
+      "mode": "100644",
+      "bytes": 402,
+      "git_blob": "fd661fccadaa69e2b8cddecf76bf630e3b983af4",
+      "sha256": "830c4282e5a75c2ed5f614f7b83d29078ee42ab950b8c8b46170985b4503101e"
     }
   },
   "tests": {
@@ -1942,5 +1966,10 @@
       "native_desktop": false
     }
   },
-  "index": "docs/Public_App_Qualification.md"
+  "index": "docs/Public_App_Qualification.md",
+  "editorial_review": {
+    "date": "2027-01-01",
+    "model": "GPT 6.2 Chat Thinking (ChatGPT)",
+    "scope": "applicant voice and prose quality"
+  }
 }

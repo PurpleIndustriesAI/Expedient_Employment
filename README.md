@@ -7,6 +7,27 @@ Expedient Employment is a job research, ranking, application drafting, and autom
 
 The application prepares work for the user. It never submits an application, sends an employer facing message, solves a challenge, or conceals automated traffic without an explicit action specific approval path.
 
+## Table of contents
+
+* [Applicant voice and writing standards](docs/AUTHOR_PERSPECTIVE.md)
+
+* [What is included](#what-is-included)
+* [Official employer directory](#official-employer-directory)
+* [Safety model](#safety-model)
+* [Windows install](#windows-install)
+* [Release readiness](#release-readiness)
+* [Run from source](#run-from-source)
+* [Useful commands](#useful-commands)
+* [Architecture](#architecture)
+* [Source and licenses](#source-and-licenses)
+* [Responsible use](#responsible-use)
+* [Existing local preparation swarm and benchmark suite](#existing-local-preparation-swarm-and-benchmark-suite)
+* [Default preparation swarm](#default-preparation-swarm)
+* [Benchmark events](#benchmark-events)
+* [Candidate field intake](#candidate-field-intake)
+* [Feature parity and requirement evidence](#feature-parity-and-requirement-evidence)
+* [Applicant voice and prose quality](#applicant-voice-and-prose-quality)
+
 ## What is included
 
 - **Recruiting pipeline:** discovers, validates, deduplicates, verifies, scores, and ranks roles with explainable evidence.
@@ -173,3 +194,13 @@ User supplied profile and search files are ignored local files; blank examples s
 See the [functional parity and packaging plan](docs/FEATURE_PARITY.md). The local requirement audit separates mandatory and preferred evidence, identifies missing or conflicting records, and never claims employer acceptance or grants submission authority. Its fictional example is runnable using the public CLI.
 
 The optional benefits directory is an Oregon regional example with officially sourced public program contacts, separate from your blank personal profile. No location is inferred and it is not a nationwide program directory. See [regional benefits provenance](docs/REGIONAL_BENEFITS.md). Native GUI packaging and actual protected provider acceptance remain separate from source and wheel qualification.
+
+## Applicant voice and prose quality
+
+Write the profile, cover letter and personal narrative in my first person voice. Use concise action verbs and implied first person in resume bullets. State what I actually did, the context and verified results. Avoid narrator phrases such as 'the owner reported' or 'the candidate said'. Keep provenance, evidence confidence, review notes and optional gaps in the private review record rather than the outward narrative.
+
+Use no discretionary hyphens, en dashes or em dashes in authored prose. Prefer natural wording, commas, complete sentences and date ranges written with 'to'. Preserve exact official names, identifiers, contact details, URLs, code, quoted text and required disclosures. Never change an exact job requirement or source fact to satisfy style. Review unfamiliar compounds rather than silently changing their meaning.
+
+Present verified education, coursework, training and credentials affirmatively. Do not invent a degree or completion status. Leave unnecessary deficit commentary out of optional resume narrative; answer required application questions and material eligibility disclosures accurately and completely. Review unresolved statements before release. Read [AI Prose](https://github.com/PurpleIndustriesAI/AI_Prose) for the canonical writing standards.
+
+[Applicant voice and writing standards](docs/AUTHOR_PERSPECTIVE.md).
