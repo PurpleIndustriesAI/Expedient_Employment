@@ -171,7 +171,7 @@ class JobPipelineToolAdapter:
             programs = find_programs(arguments.get("needs", ()), county=arguments.get("county", ""))
             return ToolResult(
                 data=[program.to_dict() for program in programs],
-                summary=f"Benefit programs: {len(programs)} found",
+                summary=f"Oregon regional directory example: {len(programs)} programs found; confirm actual location",
             )
 
         def prepare_benefits(arguments: dict[str, Any], _context: ToolContext) -> ToolResult:
@@ -212,7 +212,7 @@ class JobPipelineToolAdapter:
             ToolSpec(
                 name="benefits.programs.find",
                 description=(
-                    "Find public-benefit programs (SNAP/EBT food, Section 8, OHP health, "
+                    "Find programs in the optional Oregon regional directory (SNAP/EBT food, Section 8, OHP health, "
                     "eviction prevention, rent and utility help, cash aid, legal aid) with "
                     "official apply links, phones, hours, and document checklists. Read only."
                 ),

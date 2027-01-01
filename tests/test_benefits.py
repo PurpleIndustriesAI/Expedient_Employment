@@ -17,6 +17,7 @@ from job_pipeline.benefits import (
     build_packet,
     find_programs,
     load_benefits_profile,
+    render_markdown,
     write_packet,
 )
 from job_pipeline.cli import main
@@ -36,13 +37,13 @@ def _demo_profile(consent: bool = True) -> dict:
             "date_of_birth": "1980-01-01",
             "email": "demo@example.test",
             "phone": "555-0100",
-            "street": "1 Main St",
-            "city": "Hermiston",
+            "street": "1 Fictional Street",
+            "city": "Example City",
             "state": "OR",
-            "zip": "97838",
+            "zip": "00000",
         },
         "household": {"size": 1},
-        "housing": {"rent_amount": 387, "landlord_name": "", "landlord_phone": ""},
+        "housing": {"rent_amount": 1200, "landlord_name": "", "landlord_phone": ""},
         "income": {"monthly_amount": 0},
         "upload_paths": [],
         "consents": {"use_household_data_for_benefit_forms": consent},
@@ -69,6 +70,8 @@ class BenefitsTests(unittest.TestCase):
         for program in PROGRAMS:
             self.assertTrue(program.apply.startswith("https://"), program.id)
             self.assertTrue(program.phones, program.id)
+            self.assertEqual(program.to_dict()["directory_region"], "US-OR")
+            self.assertEqual(program.to_dict()["contact_checked_on"], "2026-12-31")
 
     def test_eviction_need_puts_urgent_help_first_and_filters_county(self) -> None:
         programs = find_programs(["eviction"], county="Umatilla County")
@@ -89,6 +92,16 @@ class BenefitsTests(unittest.TestCase):
             build_packet(["snap"], court_date="10/24/2026")
         with self.assertRaises(ValueError):
             build_packet(["unknown"])
+
+    def test_packet_contact_and_program_detail_dates_are_distinct(self) -> None:
+        packet = build_packet(["snap"])
+        self.assertEqual(packet["contact_checked_on"], "2026-12-31")
+        self.assertEqual(packet["program_detail_checked_on"], "2026-10-19")
+        self.assertIn("Contacts were checked on 2026-12-31", packet["note"])
+        self.assertIn("Program details were last checked on 2026-10-19", packet["note"])
+        self.assertNotIn("Contacts were checked on 2026-10-19", packet["note"])
+        self.assertIn(packet["note"], render_markdown(packet))
+        self.assertFalse(packet["external_submission_performed"])
 
     def test_packet_files_and_cli(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -111,9 +124,9 @@ class BenefitsTests(unittest.TestCase):
         catalog = build_benefit_answer_catalog(_demo_profile())
         fields = catalog["known_fields"]
         self.assertEqual(fields["full_name"], "Demo Candidate")
-        self.assertEqual(fields["zip"], "97838")
+        self.assertEqual(fields["zip"], "00000")
         self.assertEqual(fields["household_size"], 1)
-        self.assertEqual(fields["rent_amount"], 387)
+        self.assertEqual(fields["rent_amount"], 1200)
         for topic in ("signature", "legal_attestation", "social_security_number"):
             self.assertIn(topic, catalog["manual_only_topics"])
         self.assertEqual(catalog["unknown_field_policy"], "pause_and_request_human_answer")

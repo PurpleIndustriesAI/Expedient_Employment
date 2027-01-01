@@ -23,3 +23,7 @@ Candidate intake A2: [typed fields, freshness, proof custody and correction grap
 ## Full desktop and CLI application
 
 See [Public App Qualification](Public_App_Qualification.md) for source, capabilities, local data boundary and native gate.
+
+## Feature parity A3
+
+See [[FEATURE_PARITY]] and [[REGIONAL_BENEFITS]] for explicit requirement evidence, optional regional public information and native dependency qualification. The requirement audit is a local review aid, not a submission authority or employer decision. The source checkpoint retains its prior dependency lock during separate advisory remediation.

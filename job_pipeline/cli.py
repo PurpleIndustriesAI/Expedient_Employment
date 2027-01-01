@@ -2496,6 +2496,7 @@ def command_benefits(args: argparse.Namespace, root: Path) -> int:
         if args.json:
             print(json.dumps([program.to_dict() for program in programs], indent=2))
         else:
+            print("Oregon regional directory example. Confirm location and eligibility.")
             for program in programs:
                 print(f"{program.id:26} {program.name}  [{program.phones[0]}]")
         return 0
@@ -2595,12 +2596,22 @@ def _add_ai_options(parser: argparse.ArgumentParser, include_extract: bool = Fal
     parser.add_argument("--llm-model")
 
 
+def command_requirement_audit(args: argparse.Namespace, root: Path) -> int:
+    from .requirement_audit import audit_file
+    print(json.dumps(audit_file(args.input), indent=2, sort_keys=True))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build and return the complete documented CLI argument tree."""
     parser = argparse.ArgumentParser(description="Private, WebClaw-powered AI job search pipeline")
     parser.add_argument("--verbose", action="store_true", help="also print debug logs")
     parser.add_argument("--webclaw-bin", help="explicit path to webclaw executable")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    requirement_audit = sub.add_parser("requirement-audit", help="review explicit mandatory and preferred evidence locally")
+    requirement_audit.add_argument("--input", type=Path, required=True)
+    requirement_audit.set_defaults(handler=command_requirement_audit)
 
     doctor = sub.add_parser("doctor", help="check configuration and external tools")
     doctor.set_defaults(handler=command_doctor)

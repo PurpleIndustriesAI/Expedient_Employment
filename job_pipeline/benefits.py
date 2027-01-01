@@ -25,6 +25,8 @@ from .util import read_json, utc_now, write_json
 NEEDS = ("eviction", "housing", "food", "health", "utilities", "income", "childcare", "phone", "legal", "help")
 SERVICE_COUNTIES = ("gilliam", "morrow", "umatilla", "wheeler")
 CHECKED_ON = "2026-10-19"
+CONTACT_CHECKED_ON = "2026-12-31"
+DIRECTORY_REGION = "US-OR"
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,8 @@ class Program:
     urgency: int = 3
     checked_on: str = CHECKED_ON
     sources: tuple[str, ...] = field(default_factory=tuple)
+    directory_region: str = DIRECTORY_REGION
+    contact_checked_on: str = CONTACT_CHECKED_ON
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -351,18 +355,22 @@ def build_packet(
         "status": "awaiting_review",
         "external_submission_performed": False,
         "county": county_key,
+        "directory_region": DIRECTORY_REGION,
+        "contact_checked_on": CONTACT_CHECKED_ON,
+        "program_detail_checked_on": CHECKED_ON,
         "days_to_court": days_to_court,
         "warnings": warnings,
         "programs": [program.to_dict() for program in sorted(programs, key=lambda p: (p.urgency, p.name))],
         "combined_documents": documents,
         "note": "Agencies decide eligibility. Contacts were checked on "
-                f"{CHECKED_ON}; confirm hours and waiting-list status by phone.",
+                f"{CONTACT_CHECKED_ON}. Program details were last checked on {CHECKED_ON}; "
+                "confirm hours and waiting list status by phone.",
     }
 
 
 def render_markdown(packet: dict[str, Any]) -> str:
     """Render a packet as a printable checklist."""
-    lines = ["# Benefits application checklist", ""]
+    lines = ["# Benefits application checklist", "", "Oregon regional directory example. Confirm your location and agency eligibility.", ""]
     for warning in packet["warnings"]:
         lines.append(f"> **{warning}**")
     if packet["warnings"]:

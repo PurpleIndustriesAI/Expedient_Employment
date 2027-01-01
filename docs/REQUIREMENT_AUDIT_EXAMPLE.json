@@ -1,0 +1,1 @@
+{"schema":1,"requirements":[{"id":"R_ONE","kind":"mandatory"},{"id":"R_TWO","kind":"preferred"}],"evidence":[{"id":"E_ONE","requirement_id":"R_ONE","observation":"supports","verified":true}]}

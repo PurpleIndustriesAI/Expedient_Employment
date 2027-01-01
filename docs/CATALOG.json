@@ -224,6 +224,44 @@
     "procedure": "docs/QWEN.md",
     "source_only": true
   },
+  "feature_parity": {
+    "dependency_lock": "unadopted_review_hold",
+    "native": false,
+    "paths": [
+      "docs/FEATURE_PARITY.md",
+      "docs/REGIONAL_BENEFITS.md",
+      "docs/REQUIREMENT_AUDIT_EXAMPLE.json",
+      "job_pipeline/requirement_audit.py",
+      "tests/test_requirement_audit.py"
+    ],
+    "public_url": "https://github.com/PurpleIndustriesAI/Expedient_Employment",
+    "status": "source_review",
+    "tags": [
+      "requirements",
+      "evidence",
+      "regional_directory",
+      "dependency_advisory",
+      "native_hold"
+    ]
+  },
+  "full_application": {
+    "category": "public desktop and CLI",
+    "model": "Astra; exact served variant unavailable",
+    "native": false,
+    "paths": [
+      "gui/",
+      "job_pipeline/",
+      "expedient_swarm/",
+      "docs/Public_App_Qualification.md"
+    ],
+    "tags": [
+      "source",
+      "public",
+      "private local data",
+      "native acceptance",
+      "Qwen"
+    ]
+  },
   "native": false,
   "roles": [
     {
@@ -278,23 +316,5 @@
     }
   ],
   "schema": 1,
-  "scope": "generic_public_source",
-  "full_application": {
-    "category": "public desktop and CLI",
-    "paths": [
-      "gui/",
-      "job_pipeline/",
-      "expedient_swarm/",
-      "docs/Public_App_Qualification.md"
-    ],
-    "tags": [
-      "source",
-      "public",
-      "private local data",
-      "native acceptance",
-      "Qwen"
-    ],
-    "native": false,
-    "model": "Astra; exact served variant unavailable"
-  }
+  "scope": "generic_public_source"
 }

@@ -29,7 +29,7 @@ ai-job-pipeline = "job_pipeline.cli:main"
 expedient-swarm = "expedient_swarm.__main__:main"
 
 [project.urls]
-Source = "https://github.com/PurpleIndustriesAI/Expedient_Employment_Public"
+Source = "https://github.com/PurpleIndustriesAI/Expedient_Employment"
 WebClaw = "https://github.com/0xMassi/webclaw"
 Paperclip = "https://github.com/paperclipai/paperclip"
 JobSpy = "https://github.com/speedyapply/JobSpy"
