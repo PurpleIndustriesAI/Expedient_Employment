@@ -1,0 +1,426 @@
+{
+  "corrections": {
+    "decline_option_set_alias": "held",
+    "fork": "conflict_until_explicit_verified_complete_reconciliation",
+    "receipt_alias": "held",
+    "reconciliation": "reconciles_refs",
+    "single": "corrects_ref"
+  },
+  "custody_revision": "A2",
+  "fields": [
+    {
+      "id": "legal_first_name",
+      "kind": "opaque",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "legal_middle_name",
+      "kind": "opaque",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "legal_last_name",
+      "kind": "opaque",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "street_address",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "city",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "state_region",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "postal_code",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "primary_phone",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "primary_phone_type",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "alternate_phone",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "alternate_phone_type",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "email_type",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "retention_consent",
+      "kind": "bool",
+      "max_age_days": 30,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "contact_name",
+      "kind": "opaque",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "contact_email",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "contact_phone",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "contact_location",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "professional_link",
+      "kind": "opaque",
+      "max_age_days": 180,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "education_level",
+      "kind": "education",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified",
+        "resume_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "education_detail",
+      "kind": "opaque",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified",
+        "resume_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "work_authorized",
+      "kind": "bool",
+      "max_age_days": 90,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "age_18_or_over",
+      "kind": "bool",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "requires_sponsorship",
+      "kind": "bool",
+      "max_age_days": 90,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "voluntary_gender",
+      "kind": "decline",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": true
+    },
+    {
+      "id": "voluntary_race_ethnicity",
+      "kind": "decline",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": true
+    },
+    {
+      "id": "voluntary_veteran",
+      "kind": "decline",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": true
+    },
+    {
+      "id": "voluntary_disability",
+      "kind": "decline",
+      "max_age_days": 365,
+      "scope": "profile",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": true
+    },
+    {
+      "id": "license_credential",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified",
+        "resume_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "experience_years",
+      "kind": "years",
+      "max_age_days": 90,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified",
+        "resume_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "experience_detail",
+      "kind": "opaque",
+      "max_age_days": 90,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed",
+        "profile_verified",
+        "resume_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "travel_acceptance",
+      "kind": "bool",
+      "max_age_days": 30,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "shift_acceptance",
+      "kind": "bool",
+      "max_age_days": 30,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "onsite_acceptance",
+      "kind": "bool",
+      "max_age_days": 30,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "physical_duties_acceptance",
+      "kind": "bool",
+      "max_age_days": 30,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "pay_expectation",
+      "kind": "opaque",
+      "max_age_days": 30,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "resume_attachment",
+      "kind": "opaque",
+      "max_age_days": 30,
+      "scope": "application",
+      "sources": [
+        "packet_verified"
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "other_attestation",
+      "kind": "opaque",
+      "max_age_days": 30,
+      "scope": "application",
+      "sources": [
+        "owner_confirmed"
+      ],
+      "voluntary": false
+    }
+  ],
+  "model": "Astra OpenAI assistant; exact served variant unavailable",
+  "native": false,
+  "paths": [
+    "INDEX_WIKI.md",
+    "MINDMAP.md",
+    "QWEN.md",
+    "EXAMPLES.json"
+  ],
+  "schema": "candidate_field_intake_v1",
+  "tags": [
+    "candidate_intake",
+    "evidence",
+    "question_dedup",
+    "profile_readback",
+    "Qwen",
+    "privacy"
+  ]
+}

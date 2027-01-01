@@ -1,0 +1,157 @@
+{
+  "as_of": "2026-01-15",
+  "evidence": [
+    {
+      "context_ref": null,
+      "corrects_ref": null,
+      "field": "contact_email",
+      "kind": "opaque",
+      "proof_ref": "3075575b49e937372423589a9c514021262cbb69ee9a47aa2a33ce10c7bd16f1",
+      "scope_ref": null,
+      "source": "profile_verified",
+      "value": "b8fcbb6ba4cf63a38b328f20a8949823efcadba33b7e7502b5e6b1781c3c94f9",
+      "verified_date": "2026-01-15"
+    },
+    {
+      "context_ref": null,
+      "corrects_ref": null,
+      "field": "education_level",
+      "kind": "education",
+      "proof_ref": "586c3d92a1bc8f64186895bb3268e9f0d2601add6d44833deeb30ae4c5fcd34d",
+      "scope_ref": null,
+      "source": "resume_verified",
+      "value": "high_school",
+      "verified_date": "2026-01-15"
+    },
+    {
+      "context_ref": null,
+      "corrects_ref": null,
+      "field": "voluntary_gender",
+      "kind": "decline",
+      "proof_ref": "fb8641f73618217adfccf0d6d214ce06215ee8276b6b2b72d0c7d2f098188af7",
+      "scope_ref": null,
+      "source": "owner_confirmed",
+      "value": "decline",
+      "verified_date": "2026-01-15"
+    }
+  ],
+  "questions": [
+    {
+      "context_ref": "48eac6e638ac64b12e393cbcdd5a4dc8725a0230f628ab786100ab3d59170e50",
+      "decline_option_ref": null,
+      "field": "contact_email",
+      "options_ref": null,
+      "question_ref": "5d9be163bbf49ff334b417da44e38ed6970082f0bb748ebbed87314683b48d7d",
+      "required": true,
+      "scope_ref": "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af"
+    },
+    {
+      "context_ref": "48eac6e638ac64b12e393cbcdd5a4dc8725a0230f628ab786100ab3d59170e50",
+      "decline_option_ref": null,
+      "field": "education_level",
+      "options_ref": null,
+      "question_ref": "1e9a23e8c565f8d6bd62c07c88e6ed027ccf9c71d930b840c83156a9f00d0dff",
+      "required": true,
+      "scope_ref": "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af"
+    },
+    {
+      "context_ref": "48eac6e638ac64b12e393cbcdd5a4dc8725a0230f628ab786100ab3d59170e50",
+      "decline_option_ref": null,
+      "field": "work_authorized",
+      "options_ref": null,
+      "question_ref": "ab05c7345caf8a18a4b4f9cb383f0aace351b967b17e92652e8130364866720e",
+      "required": true,
+      "scope_ref": "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af"
+    },
+    {
+      "context_ref": "48eac6e638ac64b12e393cbcdd5a4dc8725a0230f628ab786100ab3d59170e50",
+      "decline_option_ref": "f6a36339d6a19383e78a3f166ef07bc98b2574a5d2b146977fd59a8c91c1e635",
+      "field": "voluntary_gender",
+      "options_ref": "09ad2db1fa1d33e64660698112dd01a17deb720a9803f76ddf69b28f7c1171bf",
+      "question_ref": "cd9c6d660e901f86fcf0bb0bbeb395565cc59e5b9a2ff13cac2c94a3f9b1319c",
+      "required": false,
+      "scope_ref": "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af"
+    }
+  ],
+  "result": {
+    "fields": [
+      {
+        "answer": "b8fcbb6ba4cf63a38b328f20a8949823efcadba33b7e7502b5e6b1781c3c94f9",
+        "ask_required": false,
+        "context_ref": "48eac6e638ac64b12e393cbcdd5a4dc8725a0230f628ab786100ab3d59170e50",
+        "field": "contact_email",
+        "proof_refs": [
+          "3075575b49e937372423589a9c514021262cbb69ee9a47aa2a33ce10c7bd16f1"
+        ],
+        "question_refs": [
+          "5d9be163bbf49ff334b417da44e38ed6970082f0bb748ebbed87314683b48d7d"
+        ],
+        "required": true,
+        "scope_ref": "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af",
+        "state": "resolved"
+      },
+      {
+        "answer": "high_school",
+        "ask_required": false,
+        "context_ref": "48eac6e638ac64b12e393cbcdd5a4dc8725a0230f628ab786100ab3d59170e50",
+        "field": "education_level",
+        "proof_refs": [
+          "586c3d92a1bc8f64186895bb3268e9f0d2601add6d44833deeb30ae4c5fcd34d"
+        ],
+        "question_refs": [
+          "1e9a23e8c565f8d6bd62c07c88e6ed027ccf9c71d930b840c83156a9f00d0dff"
+        ],
+        "required": true,
+        "scope_ref": "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af",
+        "state": "resolved"
+      },
+      {
+        "answer": "f6a36339d6a19383e78a3f166ef07bc98b2574a5d2b146977fd59a8c91c1e635",
+        "ask_required": false,
+        "context_ref": "48eac6e638ac64b12e393cbcdd5a4dc8725a0230f628ab786100ab3d59170e50",
+        "field": "voluntary_gender",
+        "proof_refs": [
+          "fb8641f73618217adfccf0d6d214ce06215ee8276b6b2b72d0c7d2f098188af7"
+        ],
+        "question_refs": [
+          "cd9c6d660e901f86fcf0bb0bbeb395565cc59e5b9a2ff13cac2c94a3f9b1319c"
+        ],
+        "required": false,
+        "scope_ref": "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af",
+        "state": "optional_declined"
+      },
+      {
+        "answer": null,
+        "ask_required": true,
+        "context_ref": "48eac6e638ac64b12e393cbcdd5a4dc8725a0230f628ab786100ab3d59170e50",
+        "field": "work_authorized",
+        "proof_refs": [],
+        "question_refs": [
+          "ab05c7345caf8a18a4b4f9cb383f0aace351b967b17e92652e8130364866720e"
+        ],
+        "required": true,
+        "scope_ref": "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af",
+        "state": "required_unresolved"
+      }
+    ],
+    "questions_required": [
+      {
+        "context_ref": "48eac6e638ac64b12e393cbcdd5a4dc8725a0230f628ab786100ab3d59170e50",
+        "field": "work_authorized",
+        "question_refs": [
+          "ab05c7345caf8a18a4b4f9cb383f0aace351b967b17e92652e8130364866720e"
+        ],
+        "scope_ref": "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af",
+        "scope_refs": [
+          "95f1cf921e792df959c1e21ed26df99ff9d3e91bdb147bc14d852a11a99303af"
+        ],
+        "state": "required_unresolved",
+        "states": [
+          "required_unresolved"
+        ]
+      }
+    ],
+    "schema": "candidate_field_intake_v1"
+  },
+  "scope": "fictional_fixture_only"
+}

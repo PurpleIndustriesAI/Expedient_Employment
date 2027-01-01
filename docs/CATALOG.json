@@ -1,58 +1,282 @@
 {
-  "schema": 1,
-  "scope": "generic_public_source",
+  "author": "Astra OpenAI assistant; exact served variant unavailable",
+  "benchmark": {
+    "accounting": {
+      "discovery_tally": "distinct_canonical_same_run_ledger_proof",
+      "model_tool_groups": "opaque_revision_fingerprint",
+      "receipt_custody": "unique_per_event",
+      "receipt_reconcile": "own_receipt_distinct_from_evidence",
+      "test": "tests/test_benchmark_a3.py",
+      "unknown": "unavailable_or_conflicting_ledger",
+      "version": "A3"
+    },
+    "native": false,
+    "paths": [
+      "docs/BENCHMARKS.md",
+      "docs/BENCHMARK_MAP.md",
+      "docs/BENCHMARK_EXAMPLES.json",
+      "expedient_swarm/benchmark.py",
+      "tests/test_benchmark.py",
+      "tests/test_benchmark_a2.py",
+      "tests/test_benchmark_a3.py"
+    ],
+    "schema": "expedient_benchmark_v1",
+    "stages": [
+      {
+        "access": "public_read",
+        "expected": "postings_found",
+        "id": "discover",
+        "tools": [
+          "public_get",
+          "browser_read",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "public_read",
+        "expected": "source_verified",
+        "id": "research",
+        "tools": [
+          "public_get",
+          "browser_read",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_read",
+        "expected": "duplicate_state_verified",
+        "id": "duplicate_check",
+        "tools": [
+          "sqlite_read",
+          "ledger_read",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_read",
+        "expected": "roles_planned",
+        "id": "role_route",
+        "tools": [
+          "planner",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "public_read",
+        "expected": "employer_context_verified",
+        "id": "employer_context",
+        "tools": [
+          "public_get",
+          "browser_read",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_read",
+        "expected": "adjacent_evidence_verified",
+        "id": "adjacent_evidence",
+        "tools": [
+          "document_read",
+          "matcher",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_read",
+        "expected": "rank_evidence_verified",
+        "id": "rank",
+        "tools": [
+          "matcher",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_read",
+        "expected": "fit_evidence_verified",
+        "id": "match_screen",
+        "tools": [
+          "matcher",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_read",
+        "expected": "resume_verified",
+        "id": "resume_verify",
+        "tools": [
+          "document_read",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_write",
+        "expected": "draft_prepared",
+        "id": "application_draft",
+        "tools": [
+          "document_render",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_read",
+        "expected": "ats_readback",
+        "id": "ats_validate",
+        "tools": [
+          "document_read",
+          "matcher",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_read",
+        "expected": "visual_readback",
+        "id": "visual_validate",
+        "tools": [
+          "document_read",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "public_read",
+        "expected": "portal_reviewed",
+        "id": "portal_review",
+        "tools": [
+          "browser_read",
+          "public_get",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "receipt_read",
+        "expected": "authorization_verified",
+        "id": "approval_check",
+        "tools": [
+          "approval_read",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "owner_action",
+        "expected": "submission_issued",
+        "id": "application_submit",
+        "tools": [
+          "owner_portal"
+        ]
+      },
+      {
+        "access": "receipt_read",
+        "expected": "receipt_observed",
+        "id": "receipt_reconcile",
+        "tools": [
+          "receipt_read",
+          "ledger_read",
+          "provider_port"
+        ]
+      },
+      {
+        "access": "local_write",
+        "expected": "ledger_readback",
+        "id": "ledger_update",
+        "tools": [
+          "ledger_write",
+          "provider_port"
+        ]
+      }
+    ],
+    "tags": [
+      "benchmark",
+      "stage",
+      "evidence",
+      "receipt",
+      "qwen"
+    ]
+  },
+  "candidate_intake": {
+    "category": "preparation",
+    "native": false,
+    "paths": [
+      "docs/Candidate_Intake_A1/CATALOG.json",
+      "docs/Candidate_Intake_A1/INDEX_WIKI.md",
+      "docs/Candidate_Intake_A1/MINDMAP.md",
+      "docs/Candidate_Intake_A1/EXAMPLES.json",
+      "docs/Candidate_Intake_A1/QWEN.md",
+      "expedient_swarm/candidate_intake.py",
+      "tests/test_candidate_intake.py",
+      "tests/test_candidate_intake_a2.py"
+    ],
+    "revision": "A2",
+    "schema": "candidate_field_intake_v1",
+    "tags": [
+      "profile",
+      "candidate intake",
+      "evidence",
+      "freshness",
+      "receipt",
+      "Qwen"
+    ]
+  },
+  "composition": {
+    "components": [
+      "candidate intake A2",
+      "benchmark A3"
+    ],
+    "model": "OpenAI assistant; exact served model unavailable",
+    "procedure": "docs/QWEN.md",
+    "source_only": true
+  },
+  "native": false,
   "roles": [
     {
+      "category": "preparation",
       "id": "research",
-      "category": "preparation",
+      "mode": "read",
       "tags": [
         "swarm",
         "local",
         "evidence"
-      ],
-      "mode": "read"
+      ]
     },
     {
+      "category": "preparation",
       "id": "resume_verify",
-      "category": "preparation",
+      "mode": "read",
       "tags": [
         "swarm",
         "local",
         "evidence"
-      ],
-      "mode": "read"
+      ]
     },
     {
+      "category": "preparation",
       "id": "application_draft",
-      "category": "preparation",
+      "mode": "local_draft",
       "tags": [
         "swarm",
         "local",
         "evidence"
-      ],
-      "mode": "local_draft"
+      ]
     },
     {
+      "category": "preparation",
       "id": "portal_review",
-      "category": "preparation",
+      "mode": "read_only_portal",
       "tags": [
         "swarm",
         "local",
         "evidence"
-      ],
-      "mode": "read_only_portal"
+      ]
     },
     {
-      "id": "receipt_reconcile",
       "category": "preparation",
+      "id": "receipt_reconcile",
+      "mode": "receipt_read",
       "tags": [
         "swarm",
         "local",
         "evidence"
-      ],
-      "mode": "receipt_read"
+      ]
     }
   ],
-  "author": "Astra OpenAI assistant; exact served variant unavailable",
-  "native": false
+  "schema": 1,
+  "scope": "generic_public_source"
 }
