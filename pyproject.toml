@@ -1,11 +1,50 @@
 [project]
-name = "expedient-swarm"
-version = "0.1.0"
-description = "Local preparation workflow for Expedient Employment"
+name = "expedient-employment"
+version = "2.0.1"
+description = "A self-contained job discovery, verification, drafting, scheduling, and tool-using assistant application."
+readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+license = { file = "LICENSE" }
+authors = [{ name = "Expedient Employment contributors" }]
+keywords = ["job-search", "recruiting", "webclaw", "paperclip", "agents", "resume-matching", "ai"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+  "tzdata==2026.3; platform_system == 'Windows'",
+]
+
+[project.optional-dependencies]
+jobspy = ["python-jobspy==1.1.82"]
+browser-use = ["browser-use[core]==0.13.8; python_version >= '3.11'"]
+
 [project.scripts]
+ai-job-pipeline = "job_pipeline.cli:main"
 expedient-swarm = "expedient_swarm.__main__:main"
+
+[project.urls]
+Source = "https://github.com/PurpleIndustriesAI/Expedient_Employment_Public"
+WebClaw = "https://github.com/0xMassi/webclaw"
+Paperclip = "https://github.com/paperclipai/paperclip"
+JobSpy = "https://github.com/speedyapply/JobSpy"
+ResumeMatcher = "https://github.com/srbhr/Resume-Matcher"
+BrowserUse = "https://github.com/browser-use/browser-use"
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*.txt"]
+
+[tool.setuptools.packages.find]
+include = ["job_pipeline*", "expedient_swarm*"]
+
+[tool.setuptools.package-data]
+job_pipeline = ["resources/*.json", "resources/*.txt"]

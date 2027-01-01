@@ -1,0 +1,468 @@
+{
+  "schema": "expedient_employer_routes.v1",
+  "snapshot_date": "2026-12-22",
+  "model_author": "Astra 6.2",
+  "records": [
+    {
+      "id": "adobe",
+      "company": "Adobe",
+      "kind": "company_lead",
+      "category": "creative_design",
+      "tags": [
+        "research",
+        "creative_tools",
+        "design"
+      ],
+      "url": "https://www.adobe.com/careers.html",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "airbnb",
+      "company": "Airbnb",
+      "kind": "company_lead",
+      "category": "large_platforms",
+      "tags": [
+        "platform",
+        "software",
+        "contractor",
+        "design"
+      ],
+      "url": "https://careers.airbnb.com/positions/",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "anthropic",
+      "company": "Anthropic",
+      "kind": "company_lead",
+      "category": "applied_ai",
+      "tags": [
+        "applied_ai",
+        "safety",
+        "research",
+        "software"
+      ],
+      "url": "https://www.anthropic.com/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "apple",
+      "company": "Apple",
+      "kind": "company_lead",
+      "category": "large_platforms",
+      "tags": [
+        "software",
+        "hardware",
+        "design",
+        "creative_tools"
+      ],
+      "url": "https://jobs.apple.com/en-us/search",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "assemblyai",
+      "company": "AssemblyAI",
+      "kind": "company_lead",
+      "category": "voice_ai",
+      "tags": [
+        "voice_ai",
+        "speech",
+        "cloud"
+      ],
+      "url": "https://www.assemblyai.com/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "c3_ai",
+      "company": "C3 AI",
+      "kind": "company_lead",
+      "category": "applied_ai",
+      "tags": [
+        "applied_ai",
+        "software",
+        "internship"
+      ],
+      "url": "https://c3.ai/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "cloudflare",
+      "company": "Cloudflare",
+      "kind": "company_lead",
+      "category": "security_cloud",
+      "tags": [
+        "security",
+        "networking",
+        "cloud",
+        "sre"
+      ],
+      "url": "https://www.cloudflare.com/careers/",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "cresta",
+      "company": "Cresta",
+      "kind": "company_lead",
+      "category": "voice_ai",
+      "tags": [
+        "voice_ai",
+        "automation",
+        "applied_ai"
+      ],
+      "url": "https://cresta.com/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "deepgram",
+      "company": "Deepgram",
+      "kind": "company_lead",
+      "category": "voice_ai",
+      "tags": [
+        "voice_ai",
+        "speech",
+        "cloud"
+      ],
+      "url": "https://deepgram.com/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "elevenlabs",
+      "company": "ElevenLabs",
+      "kind": "company_lead",
+      "category": "voice_ai",
+      "tags": [
+        "voice_ai",
+        "audio",
+        "software",
+        "product"
+      ],
+      "url": "https://elevenlabs.io/careers/positions",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "gitlab",
+      "company": "GitLab",
+      "kind": "company_lead",
+      "category": "security_cloud",
+      "tags": [
+        "devops",
+        "security",
+        "software",
+        "cloud"
+      ],
+      "url": "https://about.gitlab.com/jobs/",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "google",
+      "company": "Google",
+      "kind": "company_lead",
+      "category": "large_platforms",
+      "tags": [
+        "software",
+        "cloud",
+        "research",
+        "sre"
+      ],
+      "url": "https://www.google.com/about/careers/applications/jobs/results/",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "harvey",
+      "company": "Harvey",
+      "kind": "company_lead",
+      "category": "applied_ai",
+      "tags": [
+        "applied_ai",
+        "software",
+        "emerging_talent"
+      ],
+      "url": "https://www.harvey.ai/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "hashicorp",
+      "company": "HashiCorp",
+      "kind": "company_lead",
+      "category": "security_cloud",
+      "tags": [
+        "security",
+        "infrastructure",
+        "cloud",
+        "automation"
+      ],
+      "url": "https://www.hashicorp.com/en/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "hiddenlayer",
+      "company": "HiddenLayer",
+      "kind": "company_lead",
+      "category": "security_cloud",
+      "tags": [
+        "security",
+        "applied_ai",
+        "threat_defense"
+      ],
+      "url": "https://www.hiddenlayer.com/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "lightning_ai",
+      "company": "Lightning AI",
+      "kind": "company_lead",
+      "category": "developer_tools",
+      "tags": [
+        "developer_tools",
+        "ml_platform",
+        "infrastructure"
+      ],
+      "url": "https://lightning.ai/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "microsoft",
+      "company": "Microsoft",
+      "kind": "company_lead",
+      "category": "large_platforms",
+      "tags": [
+        "software",
+        "cloud",
+        "security",
+        "design"
+      ],
+      "url": "https://careers.microsoft.com/v2/global/en/home.html",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "n8n",
+      "company": "n8n",
+      "kind": "company_lead",
+      "category": "developer_tools",
+      "tags": [
+        "automation",
+        "integrations",
+        "developer_tools"
+      ],
+      "url": "https://n8n.io/careers/",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "openai",
+      "company": "OpenAI",
+      "kind": "company_lead",
+      "category": "applied_ai",
+      "tags": [
+        "applied_ai",
+        "research",
+        "software",
+        "design"
+      ],
+      "url": "https://openai.com/careers/search/",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "openrouter",
+      "company": "OpenRouter",
+      "kind": "company_lead",
+      "category": "developer_tools",
+      "tags": [
+        "developer_tools",
+        "inference",
+        "cloud"
+      ],
+      "url": "https://openrouter.ai/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "pinterest",
+      "company": "Pinterest",
+      "kind": "company_lead",
+      "category": "creative_design",
+      "tags": [
+        "design",
+        "product",
+        "applied_ai",
+        "platform"
+      ],
+      "url": "https://www.pinterestcareers.com/candidate-hub/",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "prolific",
+      "company": "Prolific",
+      "kind": "company_lead",
+      "category": "data_platforms",
+      "tags": [
+        "data_platforms",
+        "research",
+        "product"
+      ],
+      "url": "https://www.prolific.com/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "qdrant",
+      "company": "Qdrant",
+      "kind": "company_lead",
+      "category": "data_platforms",
+      "tags": [
+        "data_platforms",
+        "vector_search",
+        "infrastructure"
+      ],
+      "url": "https://qdrant.tech/about-us/",
+      "source_kind": "company_information",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "runpod",
+      "company": "Runpod",
+      "kind": "company_lead",
+      "category": "developer_tools",
+      "tags": [
+        "cloud",
+        "gpu",
+        "developer_tools",
+        "infrastructure"
+      ],
+      "url": "https://www.runpod.io/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "salesforce",
+      "company": "Salesforce",
+      "kind": "company_lead",
+      "category": "large_platforms",
+      "tags": [
+        "cloud",
+        "software",
+        "automation",
+        "design"
+      ],
+      "url": "https://www.salesforce.com/company/careers/",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "smarterdx",
+      "company": "SmarterDx",
+      "kind": "company_lead",
+      "category": "applied_ai",
+      "tags": [
+        "healthcare",
+        "applied_ai",
+        "data_platforms"
+      ],
+      "url": "https://www.smarterdx.com/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "sourcegraph",
+      "company": "Sourcegraph",
+      "kind": "company_lead",
+      "category": "developer_tools",
+      "tags": [
+        "developer_tools",
+        "software",
+        "search"
+      ],
+      "url": "https://sourcegraph.com/jobs",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    },
+    {
+      "id": "supabase",
+      "company": "Supabase",
+      "kind": "company_lead",
+      "category": "data_platforms",
+      "tags": [
+        "data_platforms",
+        "developer_tools",
+        "cloud"
+      ],
+      "url": "https://supabase.com/careers",
+      "source_kind": "employer_careers",
+      "vacancy_status": "unknown",
+      "eligibility": "unknown",
+      "application_status": "unknown"
+    }
+  ]
+}

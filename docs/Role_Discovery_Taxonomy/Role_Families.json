@@ -1,0 +1,114 @@
+{
+  "schema": "expedient_role_families.v1",
+  "model_author": "Astra 6.2",
+  "families": [
+    {
+      "id": "applied_ai",
+      "label": "Applied AI",
+      "queries": [
+        "Applied AI Engineer",
+        "AI Solutions Engineer"
+      ],
+      "signals": "Useful AI behavior embedded in a real product or internal process"
+    },
+    {
+      "id": "automation",
+      "label": "Automation",
+      "queries": [
+        "AI Automation Engineer",
+        "Workflow Engineer"
+      ],
+      "signals": "Recurring work with documented triggers, review and exception handling"
+    },
+    {
+      "id": "agentic_ai",
+      "label": "Agentic AI",
+      "queries": [
+        "Agentic AI Engineer",
+        "Agents and Evaluation Engineer"
+      ],
+      "signals": "Orchestration and test coverage for bounded tools, state and outcomes"
+    },
+    {
+      "id": "forward_deployed",
+      "label": "Forward deployed",
+      "queries": [
+        "Forward Deployed Engineer",
+        "Deployment Engineer"
+      ],
+      "signals": "Deliver a solution in the user's operating environment"
+    },
+    {
+      "id": "solutions_integration",
+      "label": "Solutions and integration",
+      "queries": [
+        "Solutions Integration Engineer",
+        "Solutions Architect"
+      ],
+      "signals": "Connect approved data, services and systems with clear failure behavior"
+    },
+    {
+      "id": "platform",
+      "label": "Platform",
+      "queries": [
+        "AI Platform Engineer",
+        "Data Platform Engineer"
+      ],
+      "signals": "Shared infrastructure, deployment, reliability or developer tooling"
+    },
+    {
+      "id": "machine_learning",
+      "label": "Machine learning",
+      "queries": [
+        "ML Engineer",
+        "Applied Scientist"
+      ],
+      "signals": "Training, evaluation or reliable model serving when explicitly stated"
+    },
+    {
+      "id": "implementation_strategy",
+      "label": "Implementation and strategy",
+      "queries": [
+        "Implementation Consultant",
+        "Deployment Strategist"
+      ],
+      "signals": "Turn a process problem into an adopted solution with owners and measures"
+    },
+    {
+      "id": "physical_spatial_ai",
+      "label": "Physical and spatial AI",
+      "queries": [
+        "Robotics Software Engineer",
+        "Spatial AI Engineer"
+      ],
+      "signals": "Grounded sensing, perception, simulation or robotics"
+    },
+    {
+      "id": "manufacturing",
+      "label": "Manufacturing",
+      "queries": [
+        "Manufacturing AI Engineer",
+        "Plant AI Solutions Engineer"
+      ],
+      "signals": "Digital tools embedded in production, quality or maintenance work"
+    },
+    {
+      "id": "prototyping",
+      "label": "Prototyping",
+      "queries": [
+        "AI Engineer, Prototyping",
+        "Product Prototyping Engineer"
+      ],
+      "signals": "Test product assumptions with usable, bounded experiments"
+    },
+    {
+      "id": "internal_systems",
+      "label": "Internal systems",
+      "queries": [
+        "AI Tooling Engineer",
+        "Internal Tools Engineer"
+      ],
+      "signals": "Systems built for employee or operating team workflows"
+    }
+  ]
+}

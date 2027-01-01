@@ -19,3 +19,7 @@ Composition and review source: OpenAI assistant; exact served model identifier u
 4. For each actual stage, record the benchmark event, model/tool revision, attempt identity, actual calls, elapsed time, outcome and independent receipt. Distinguish source and mock controls from live runs. A discovered posting is not a new job without same-run canonical ledger proof.
 5. Before any authorized portal effect, bind the exact destination and approved values through the existing protected issuer. A saved candidate profile is verified only from fresh persisted field observations, with source proofs, session, profile and individual readback receipts distinct. Never replay an uncertain action.
 6. Validate combined source offline, then separately qualify the actual protected provider, portal readback and submission lifecycle. Keep personal records and actual benchmark evidence in an authorized private store; only fictional examples in public source.
+
+## Full app source qualification
+
+Follow [Public App Qualification](Public_App_Qualification.md) for exact source packaging, local profile, UI and dependency gates.

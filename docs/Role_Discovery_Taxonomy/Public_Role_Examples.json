@@ -1,0 +1,83 @@
+{
+  "schema": "expedient_public_role_examples.v1",
+  "observed": "2026-12-22",
+  "model_author": "Astra 6.2",
+  "kind": "dated_public_page_evidence_only",
+  "roles": [
+    {
+      "company_id": "emergence",
+      "public_role_id": "4484258009",
+      "title": "AI Engineer - Prototyping",
+      "url": "https://job-boards.greenhouse.io/emergenceai/jobs/4484258009",
+      "evidence": "detail_apply_control_observed",
+      "families": [
+        "applied_ai",
+        "prototyping"
+      ],
+      "summary": "Employer recruiting board had a role description and application form; no completion or intake test."
+    },
+    {
+      "company_id": "fieldai",
+      "public_role_id": null,
+      "title": "Forward Deployed Engineer (Irvine, CA)",
+      "url": "https://jobs.lever.co/field-ai/",
+      "evidence": "employer_board_listing_observed",
+      "families": [
+        "forward_deployed",
+        "physical_spatial_ai"
+      ],
+      "summary": "Employer recruiting board displayed this title. The linked detail did not render, and the exact child link is not independently corroborated. No public requisition ID is carried here."
+    },
+    {
+      "company_id": "pcc",
+      "public_role_id": "23803",
+      "title": "AI Solutions Engineer, Manufacturing",
+      "url": "https://pcctalentacquisitionportal.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-7/candidate/so/pm/1/pl/3/opp/23803-AI-Solutions-Engineer-Manufacturing/en-GB",
+      "evidence": "details_observed_intake_unknown",
+      "families": [
+        "manufacturing",
+        "applied_ai",
+        "implementation_strategy"
+      ],
+      "summary": "Opportunity detail describes plant AI applications and operating improvements. Application intake was not verified."
+    },
+    {
+      "company_id": "samsara",
+      "public_role_id": "8412267",
+      "title": "Solutions Integration Engineer II",
+      "url": "https://www.samsara.com/company/careers/roles/8412267",
+      "evidence": "detail_apply_control_observed",
+      "families": [
+        "solutions_integration",
+        "agentic_ai",
+        "implementation_strategy"
+      ],
+      "summary": "Public title and role description use different wording. Preserve the displayed title; classify by the onboarding and AI integration work."
+    },
+    {
+      "company_id": "ticketmanager",
+      "public_role_id": "BeVi1QHdDC",
+      "title": "AI Automation Engineer",
+      "url": "https://ticketmanager.applytojob.com/apply/BeVi1QHdDC/AI-Automation-Engineer",
+      "evidence": "detail_apply_control_observed",
+      "families": [
+        "automation",
+        "internal_systems"
+      ],
+      "summary": "Automation role on the recruiting route embedded by the company careers page."
+    },
+    {
+      "company_id": "whatnot",
+      "public_role_id": "7cfa0536-94de-42b7-9fe7-d646f4addc29",
+      "title": "AI Tooling Engineer",
+      "url": "https://www.whatnot.com/careers/roles/7cfa0536-94de-42b7-9fe7-d646f4addc29",
+      "evidence": "detail_apply_control_observed",
+      "families": [
+        "internal_systems",
+        "prototyping",
+        "solutions_integration"
+      ],
+      "summary": "Internal AI workflow engineering, prototypes and systems integration. The page distinguishes the work from model training."
+    }
+  ]
+}

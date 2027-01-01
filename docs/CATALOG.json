@@ -278,5 +278,23 @@
     }
   ],
   "schema": 1,
-  "scope": "generic_public_source"
+  "scope": "generic_public_source",
+  "full_application": {
+    "category": "public desktop and CLI",
+    "paths": [
+      "gui/",
+      "job_pipeline/",
+      "expedient_swarm/",
+      "docs/Public_App_Qualification.md"
+    ],
+    "tags": [
+      "source",
+      "public",
+      "private local data",
+      "native acceptance",
+      "Qwen"
+    ],
+    "native": false,
+    "model": "Astra; exact served variant unavailable"
+  }
 }

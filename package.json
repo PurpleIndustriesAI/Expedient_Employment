@@ -1,0 +1,11 @@
+{
+  "name": "expedient-employment-control-plane",
+  "private": true,
+  "version": "2.0.0",
+  "license": "MIT",
+  "description": "Pinned optional control plane for Expedient Employment agents and approval-gated browser workflows.",
+  "devDependencies": {
+    "@openai/codex": "0.150.1",
+    "paperclipai": "2026.824.1"
+  }
+}

@@ -1,0 +1,26 @@
+.env
+.paperclip-runtime/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
+reports/
+logs/
+tools/
+*.tmp
+config/*.local.json
+.idea/
+.vscode/
+dist/
+/build/
+release/
+/python-runtime/
+*.egg-info/
+.worktrees/
+
+# User supplied private profiles and preferences must never enter source/package.
+/config/profile.json
+/config/searches.json
+/config/profile.json.bak
+/config/searches.json.bak

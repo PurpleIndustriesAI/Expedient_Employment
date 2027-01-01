@@ -1,0 +1,66 @@
+{
+  "source": {
+    "contact_details_included": false
+  },
+  "candidate": {
+    "name": "Fictional Candidate",
+    "target_roles": [
+      "Recruiting Operations Coordinator",
+      "People Operations Coordinator"
+    ],
+    "skills": [
+      "Greenhouse ATS",
+      "Ashby ATS",
+      "interview scheduling",
+      "candidate communication",
+      "reporting",
+      "onboarding",
+      "Microsoft Excel",
+      "cross-functional collaboration"
+    ],
+    "years_experience": 4,
+    "preferred_locations": [
+      "Mountain View, CA",
+      "Remote, United States"
+    ],
+    "accepted_work_modes": [
+      "hybrid",
+      "remote"
+    ],
+    "responsibility_keywords": [
+      "Coordinate interviews",
+      "Maintain ATS data",
+      "Partner with recruiters and hiring managers",
+      "Onboard new hires",
+      "Prepare reports"
+    ],
+    "exclude_title_terms": [
+      "Senior Rust"
+    ],
+    "summary": "Fictional recruiting operations experience",
+    "evidence": [
+      {
+        "skill": "Greenhouse ATS",
+        "evidence": "Fictional ATS practice scenario."
+      },
+      {
+        "skill": "Ashby ATS",
+        "evidence": "Fictional ATS practice scenario."
+      }
+    ]
+  },
+  "scoring": {
+    "weights": {
+      "title": 0.25,
+      "skills": 0.3,
+      "experience": 0.2,
+      "location": 0.1,
+      "responsibilities": 0.15
+    },
+    "strong_fit_threshold": 72,
+    "ai_blend_weight": 0.3
+  },
+  "posting_intelligence": {
+    "enabled": false
+  }
+}

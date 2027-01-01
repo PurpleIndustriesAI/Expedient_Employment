@@ -1,0 +1,31 @@
+{
+  "source": {
+    "contact_details_included": false
+  },
+  "candidate": {
+    "name": "Unconfigured candidate",
+    "target_roles": [],
+    "skills": [],
+    "years_experience": 0,
+    "preferred_locations": [],
+    "accepted_work_modes": [],
+    "responsibility_keywords": [],
+    "exclude_title_terms": [],
+    "summary": "",
+    "evidence": []
+  },
+  "scoring": {
+    "weights": {
+      "title": 0.25,
+      "skills": 0.3,
+      "experience": 0.2,
+      "location": 0.1,
+      "responsibilities": 0.15
+    },
+    "strong_fit_threshold": 72,
+    "ai_blend_weight": 0.3
+  },
+  "posting_intelligence": {
+    "enabled": false
+  }
+}

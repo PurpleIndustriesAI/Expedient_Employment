@@ -19,3 +19,7 @@ A2 benchmark accounting: model/tool identity grouping, cross-event receipt and a
 
 ## Combined source checkpoint
 Candidate intake A2: [typed fields, freshness, proof custody and correction graph](Candidate_Intake_A1/INDEX_WIKI.md). Benchmark A3: [stage accounting and distinct receipt evidence](BENCHMARKS.md). The [combined Qwen procedure](QWEN.md#combined-candidate-intake-and-benchmark-workflow) ties these source concepts together without enabling any live provider or portal operation. The modules retain their independent source tests and exact input boundaries.
+
+## Full desktop and CLI application
+
+See [Public App Qualification](Public_App_Qualification.md) for source, capabilities, local data boundary and native gate.

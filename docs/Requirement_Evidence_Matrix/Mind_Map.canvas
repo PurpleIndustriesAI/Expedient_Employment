@@ -1,0 +1,79 @@
+{
+  "nodes": [
+    {
+      "id": "source",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 260,
+      "height": 85,
+      "text": "Exact employer wording and date"
+    },
+    {
+      "id": "type",
+      "type": "text",
+      "x": 280,
+      "y": 0,
+      "width": 245,
+      "height": 85,
+      "text": "Required, preferred or practical"
+    },
+    {
+      "id": "proof",
+      "type": "text",
+      "x": 0,
+      "y": 130,
+      "width": 260,
+      "height": 85,
+      "text": "Fictional evidence, origin and context"
+    },
+    {
+      "id": "review",
+      "type": "text",
+      "x": 280,
+      "y": 130,
+      "width": 245,
+      "height": 85,
+      "text": "Supported, unclear, or needs review"
+    },
+    {
+      "id": "boundary",
+      "type": "text",
+      "x": 575,
+      "y": 65,
+      "width": 255,
+      "height": 100,
+      "text": "Per row only. No hiring score or automatic action."
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "source",
+      "fromSide": "right",
+      "toNode": "type",
+      "toSide": "left"
+    },
+    {
+      "id": "e2",
+      "fromNode": "proof",
+      "fromSide": "right",
+      "toNode": "review",
+      "toSide": "left"
+    },
+    {
+      "id": "e3",
+      "fromNode": "type",
+      "fromSide": "right",
+      "toNode": "boundary",
+      "toSide": "left"
+    },
+    {
+      "id": "e4",
+      "fromNode": "review",
+      "fromSide": "right",
+      "toNode": "boundary",
+      "toSide": "left"
+    }
+  ]
+}

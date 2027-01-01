@@ -1,0 +1,127 @@
+{
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "file",
+      "file": "docs/Role_Discovery_Taxonomy/README.md",
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 140
+    },
+    {
+      "id": "n1",
+      "type": "file",
+      "file": "docs/Role_Discovery_Taxonomy/INDEX.html",
+      "x": -360,
+      "y": 180,
+      "width": 320,
+      "height": 140
+    },
+    {
+      "id": "n2",
+      "type": "file",
+      "file": "docs/Role_Discovery_Taxonomy/Role_Families.json",
+      "x": 0,
+      "y": 180,
+      "width": 320,
+      "height": 140
+    },
+    {
+      "id": "n3",
+      "type": "file",
+      "file": "docs/Role_Discovery_Taxonomy/Public_Employer_Sources.json",
+      "x": 360,
+      "y": 180,
+      "width": 320,
+      "height": 140
+    },
+    {
+      "id": "n4",
+      "type": "file",
+      "file": "docs/Role_Discovery_Taxonomy/Public_Role_Examples.json",
+      "x": -360,
+      "y": 350,
+      "width": 320,
+      "height": 140
+    },
+    {
+      "id": "n5",
+      "type": "file",
+      "file": "docs/Role_Discovery_Taxonomy/Neutral_Fixtures.json",
+      "x": 0,
+      "y": 350,
+      "width": 320,
+      "height": 140
+    },
+    {
+      "id": "n6",
+      "type": "file",
+      "file": "docs/Role_Discovery_Taxonomy/QWEN.md",
+      "x": 360,
+      "y": 350,
+      "width": 320,
+      "height": 140
+    },
+    {
+      "id": "n7",
+      "type": "file",
+      "file": "docs/Role_Discovery_Taxonomy/Wiki.md",
+      "x": -360,
+      "y": 520,
+      "width": 320,
+      "height": 140
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "fromNode": "n0",
+      "toNode": "n1",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e1",
+      "fromNode": "n0",
+      "toNode": "n2",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e2",
+      "fromNode": "n0",
+      "toNode": "n3",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e3",
+      "fromNode": "n0",
+      "toNode": "n4",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e4",
+      "fromNode": "n0",
+      "toNode": "n5",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e5",
+      "fromNode": "n0",
+      "toNode": "n6",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e6",
+      "fromNode": "n0",
+      "toNode": "n7",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
