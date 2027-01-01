@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "scope": "generic_public_source",
+  "roles": [
+    {
+      "id": "research",
+      "category": "preparation",
+      "tags": [
+        "swarm",
+        "local",
+        "evidence"
+      ],
+      "mode": "read"
+    },
+    {
+      "id": "resume_verify",
+      "category": "preparation",
+      "tags": [
+        "swarm",
+        "local",
+        "evidence"
+      ],
+      "mode": "read"
+    },
+    {
+      "id": "application_draft",
+      "category": "preparation",
+      "tags": [
+        "swarm",
+        "local",
+        "evidence"
+      ],
+      "mode": "local_draft"
+    },
+    {
+      "id": "portal_review",
+      "category": "preparation",
+      "tags": [
+        "swarm",
+        "local",
+        "evidence"
+      ],
+      "mode": "read_only_portal"
+    },
+    {
+      "id": "receipt_reconcile",
+      "category": "preparation",
+      "tags": [
+        "swarm",
+        "local",
+        "evidence"
+      ],
+      "mode": "receipt_read"
+    }
+  ],
+  "author": "Astra OpenAI assistant; exact served variant unavailable",
+  "native": false
+}

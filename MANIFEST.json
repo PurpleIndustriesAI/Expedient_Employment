@@ -1,0 +1,61 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 2837,
+      "git_blob": "95697de67a83e1d1e6cca1eaf7d98ee555d75a61",
+      "sha256": "7a2c433d8e427fb09ecbeb96be99b3cc5b1a13cd2deb2438eebb745f9dcba6e2"
+    },
+    "docs/CATALOG.json": {
+      "bytes": 1062,
+      "git_blob": "9c5768915c520d699c824182e80fb614088c47aa",
+      "sha256": "51ed9dd9be19cf48cd8d717782ba952b83e2a2887a3cc68afa9e4a7c5cfd86a9"
+    },
+    "docs/QWEN.md": {
+      "bytes": 1633,
+      "git_blob": "1fa28f3f3078702afc93d5521334ee1f69620fa2",
+      "sha256": "5b5b36562614f2af73eaa6f8b70220a8278cbc3c66b51c81f873bacd353a7861"
+    },
+    "docs/WIKI.md": {
+      "bytes": 1757,
+      "git_blob": "ef85c8f7a4f5950774dc2ae3bc8921fa5aaeffc2",
+      "sha256": "4affc75caec2ee020d4bfb82acea6904666660213c1ce1ab78c4c1437a997cbc"
+    },
+    "expedient_swarm/__init__.py": {
+      "bytes": 10843,
+      "git_blob": "6d0b188cb38bf9454c8806bff40ba00031ff7d6d",
+      "sha256": "24c31d2c6b7a064d7e9f8fc5bd22e0cf3c9a29a63f50af79659ee371f2f32816"
+    },
+    "expedient_swarm/__main__.py": {
+      "bytes": 418,
+      "git_blob": "16b1dcce9f63b74d6657aace73eb4e9010a00599",
+      "sha256": "3ff4629340867131ac94ae0bcf4d0fc4df8109b92a34252c3a65e4fe5a98a1d3"
+    },
+    "pyproject.toml": {
+      "bytes": 319,
+      "git_blob": "87b3c38953c9d5b30e58286c93f2c2b5cf73edca",
+      "sha256": "3b50795a454a7e90e36f82f37677bfa9be50473a48cb48d71cdc811b4f20c946"
+    },
+    "tests/test_durability_a3.py": {
+      "bytes": 2759,
+      "git_blob": "bb0f70d30924aa0a627933d0b5438a037db56146",
+      "sha256": "12b246a95f0e1a640f8cc4cd11264b83a128f75c391fe49ab144fd4195b53e11"
+    },
+    "tests/test_journal_a2.py": {
+      "bytes": 4219,
+      "git_blob": "c787c346bdb8266d217af6d32eaa1c93e96d3d1a",
+      "sha256": "12f3c3ac1875855c81e0f237a96522b41bfd577ae76dfd2b85573331c509b10d"
+    },
+    "tests/test_swarm.py": {
+      "bytes": 3311,
+      "git_blob": "b4d76fadf9f7cff199f91ada73557fb48342b816",
+      "sha256": "3b54d447fe816c995295ca3e66a5188b5bf32e6542422b7b1492202b02211117"
+    }
+  },
+  "job": "EXPEDIENT-SWARM-DEFAULT-A3",
+  "manifest_note": "Self-excluded source tree pin. Full archive digest recorded externally.",
+  "model": "Astra OpenAI assistant; exact served variant unavailable",
+  "native": false,
+  "scope": "original generic public source",
+  "source_tests": 21,
+  "source_tree_excluding_manifest": "ffb8e0e92c23b9c4ac6fb21e223feb0665334f93"
+}
