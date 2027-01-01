@@ -2327,6 +2327,8 @@ def command_agent_c(args: argparse.Namespace, root: Path) -> int:
             },
         )
     print(f"Agent C packet status: {draft.status}. Packet: {draft.packet_path}")
+    if draft.highlights_path:
+        print(f"Professional highlights for review: {draft.highlights_path}")
     if draft.unresolved_questions:
         print("Missing reviewed answers: " + ", ".join(draft.unresolved_questions))
     else:

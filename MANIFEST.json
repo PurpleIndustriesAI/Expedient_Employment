@@ -2,8 +2,8 @@
   "schema": "expedient_public_full_source_v2",
   "source_only": true,
   "native_desktop": false,
-  "previous_public_commit": "d136f51380e7430769c326c6eeaccd0bf90e406c",
-  "model": "Astra; exact served variant unavailable",
+  "previous_public_commit": "0eab2b7cf95f16855a8279a3b93aee68e3d7c317",
+  "model": "Codex based on GPT 6 for candidate prose. Previous source package by Astra.",
   "files": {
     ".env.example": {
       "mode": "100644",
@@ -16,6 +16,12 @@
       "bytes": 388,
       "git_blob": "21dc27895a11d8e1eba9144d51c4ced401535147",
       "sha256": "34a1cc9766ef668a4cf737cd9a3c08d113f923009119ce2ec080787e2e8f9935"
+    },
+    "CHANGELOG.md": {
+      "mode": "100644",
+      "bytes": 206,
+      "git_blob": "93d1fb255fe2c4cf652ce337cc2283f84fa1d316",
+      "sha256": "e7a3583808a8f08cb61cb613f3326955afe10c3dd13369c6a3ff1a311852fccc"
     },
     "CLAUDE.md": {
       "mode": "100644",
@@ -49,9 +55,9 @@
     },
     "README.md": {
       "mode": "100644",
-      "bytes": 13763,
-      "git_blob": "a35e15fac5adba56402e8f5ca8e693fbb62061d9",
-      "sha256": "840aa27fb4597125ff351d2b41d0f044c3bab8cb5a60ff02348ae73d76bc9467"
+      "bytes": 13836,
+      "git_blob": "aed95894b19e14bc54676ab3f3851796454ddb78",
+      "sha256": "1b021aa8be9783a19e5d12c8ecae3da98f5f1dba64bace422e6388678a7baf53"
     },
     "THIRD_PARTY_NOTICES.md": {
       "mode": "100644",
@@ -190,6 +196,18 @@
       "bytes": 1888,
       "git_blob": "8ceda3233bdc1274483fc9d9d9c7a1ace6582285",
       "sha256": "fcfef29dc560c5721cbe4cba676b617e6e326e9e951ebaf68f05e9119e46e2e2"
+    },
+    "docs/Candidate_Prose/README.md": {
+      "mode": "100644",
+      "bytes": 1825,
+      "git_blob": "107925a13469736f94f1aadd9bb21fa6dfaf5517",
+      "sha256": "de509c35c30fda3d744c337a35454f6f4a9abb7f9cf965429b6091d12f8d55a2"
+    },
+    "docs/Candidate_Prose/Task.json": {
+      "mode": "100644",
+      "bytes": 459,
+      "git_blob": "5dc50e9e3290292eb84086d503e9634dd750cb3e",
+      "sha256": "6cb8b521811d7772643145d23e6a84f9fa3c3c06d952d193e3531fb99e780be4"
     },
     "docs/Career_Directory/Career_Directory_Check.py": {
       "mode": "100644",
@@ -1165,9 +1183,9 @@
     },
     "job_pipeline/agents.py": {
       "mode": "100644",
-      "bytes": 24073,
-      "git_blob": "35abdd2c88adbcd0fe256fdfc0eebe200adf0d52",
-      "sha256": "c4dde7b24567aeacd9235ed5bcb3bc7c132643f6395d2cf402e9892cf786b23b"
+      "bytes": 25839,
+      "git_blob": "380d1fc573ce7cd02dc6e3688307b02d896473fa",
+      "sha256": "3b06402f89fd445213678c0ae13201cd05ba4230483740af3f8439dfbabd5b63"
     },
     "job_pipeline/app_tools.py": {
       "mode": "100644",
@@ -1189,15 +1207,21 @@
     },
     "job_pipeline/assistant.py": {
       "mode": "100644",
-      "bytes": 44246,
-      "git_blob": "a1d9eba00e832456dbd1b0123487117e26e88110",
-      "sha256": "9e19786cf6990b2115a372682211e5e36a45e3be35b531e12703451d39a74bef"
+      "bytes": 45961,
+      "git_blob": "a6ff0ea10210b9c8996b2d3594e55ae064f9dcf5",
+      "sha256": "7c91f4ae3a5bde26764c553f34e13e8464e42f9a1f95787ea006ef5929005687"
     },
     "job_pipeline/benefits.py": {
       "mode": "100644",
       "bytes": 23126,
       "git_blob": "943956f9005b9898c0372bab5d51de1e00bad7cf",
       "sha256": "6c3fc2ae12af771db8383ec07b923f3ba0881ad755fc869fc8ba3526d4726aa0"
+    },
+    "job_pipeline/candidate_prose.py": {
+      "mode": "100644",
+      "bytes": 7277,
+      "git_blob": "42c9f2186e35b580a93ea9b1ee4e5cecff9844e8",
+      "sha256": "186c37a73312f5c7bc77e4851f859fcd54be58f4b8bd55280e21f175735509b6"
     },
     "job_pipeline/candidate_triage.py": {
       "mode": "100644",
@@ -1207,9 +1231,9 @@
     },
     "job_pipeline/cli.py": {
       "mode": "100644",
-      "bytes": 125293,
-      "git_blob": "7834376b84ff821aaa7f45a35b5224a8fd8f1184",
-      "sha256": "7308807481cb5aa4272ee1917a84ec1f806647fd87e529fd95d2f4d76b89f368"
+      "bytes": 125401,
+      "git_blob": "0f03d86fb66fed67db69dfc2a2eef93766194821",
+      "sha256": "d84bb2f34132669f2411c80e2de1d0759efe357fe6def256b9a0548448059ffe"
     },
     "job_pipeline/discovery_fallback.py": {
       "mode": "100644",
@@ -1417,9 +1441,9 @@
     },
     "job_pipeline/tailoring.py": {
       "mode": "100644",
-      "bytes": 2444,
-      "git_blob": "ea51acf9d205d2fba903c26b3422f1df7b13e252",
-      "sha256": "d31dddec73766f3bf8672a5be01da1b7bbe6925b7ff8179dfb56cb68802be548"
+      "bytes": 3873,
+      "git_blob": "b0f2f3b43c579c79ca46355a841e6cf1261166ce",
+      "sha256": "f0831cc5a0b7fe02b19675e2c9af1f79598f4dc2c2a261832766098f0ab2e1dc"
     },
     "job_pipeline/tool_broker.py": {
       "mode": "100644",
@@ -1549,9 +1573,9 @@
     },
     "paperclip/agents/agent-c/AGENTS.md": {
       "mode": "100644",
-      "bytes": 1877,
-      "git_blob": "6c3a8563ec2cad8c34990ccebeb8a05be154a38d",
-      "sha256": "50c14fc2b50d1308e9b7e1137b8a004479628ca74a424ddb801b123980039a4b"
+      "bytes": 2520,
+      "git_blob": "71f767651bf392c73a08276bef267c75ce3b0b02",
+      "sha256": "1b6bfcee229343917be8b73a5bef5f7abc3c550e5cb7d9b30f5002fb474c7249"
     },
     "paperclip/agents/agent-c/HEARTBEAT.md": {
       "mode": "100644",
@@ -1721,6 +1745,12 @@
       "git_blob": "9431992ae3145b5e084037773b5ab1b7c69ffa40",
       "sha256": "9886ea96609d07b1e9d9a8a8ca531e5524644d70e8651d8e1658104d8aa6e31a"
     },
+    "tests/test_application_prose.py": {
+      "mode": "100644",
+      "bytes": 6991,
+      "git_blob": "bb8ef5a5ce0ac6b3409888b2036a60fc01c65f40",
+      "sha256": "dbb20a9dc59b0346a83113d572ba8acfb4346e39d206f8c1e96fce483e287542"
+    },
     "tests/test_assistant.py": {
       "mode": "100644",
       "bytes": 21355,
@@ -1762,6 +1792,12 @@
       "bytes": 4235,
       "git_blob": "4271ed59d1b4391987b66872f8725ac391d6bd9e",
       "sha256": "28b685fcbe1c73c33e484176658bf2fc474e0773e14b20edd31c878888623b63"
+    },
+    "tests/test_candidate_prose.py": {
+      "mode": "100644",
+      "bytes": 6774,
+      "git_blob": "552c1d69bba8eefc72c3e415b649b0cc2738e8c4",
+      "sha256": "75a0a603bc09a1248655dea0ea65ab803742b1cbf076536996c4a19138996b11"
     },
     "tests/test_career_directory_static.py": {
       "mode": "100644",
@@ -1942,5 +1978,12 @@
       "native_desktop": false
     }
   },
-  "index": "docs/Public_App_Qualification.md"
+  "index": "docs/Public_App_Qualification.md",
+  "candidate_prose": {
+    "task": "docs/Candidate_Prose/Task.json",
+    "tests_run": 285,
+    "passed": 283,
+    "skipped": 2,
+    "scope": "Source checks. Existing wheel receipts refer to the prior package."
+  }
 }
