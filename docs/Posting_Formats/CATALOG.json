@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "job": "EXPEDIENT-POSTING-FORMAT-A4",
+  "category": "application preparation",
+  "tags": [
+    "posting_evidence",
+    "format_selection",
+    "resume_versioning",
+    "private_receipt",
+    "requisition_binding",
+    "qwen",
+    "observation_chronology"
+  ],
+  "model": "Astra source worker, exact served model unavailable",
+  "status": "source_review_candidate",
+  "source": [
+    "job_pipeline/posting_formats.py",
+    "job_pipeline/resume_versions.py",
+    "job_pipeline/agents.py"
+  ],
+  "tests": [
+    "tests/test_posting_formats.py",
+    "tests/test_posting_formats_a2_literal.py",
+    "tests/test_posting_formats_a2_controls.py",
+    "tests/test_posting_formats_a3_literal.py",
+    "tests/test_posting_formats_a3_controls.py",
+    "tests/test_posting_formats_a4_literal.py",
+    "tests/test_posting_formats_a4_controls.py"
+  ],
+  "wiki": "docs/Posting_Formats/WIKI.md",
+  "map": "docs/Posting_Formats/MIND_MAP.md",
+  "qwen": "docs/Posting_Formats/QWEN_4_35B.md",
+  "native": false,
+  "next": "independent source review and protected host integration",
+  "correction": "packet chronology is nondecreasing for stored and newly appended receipts; existing unknown fence and generic ledger preserved"
+}

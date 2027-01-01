@@ -13,7 +13,7 @@ MAX_DOCUMENT = 16 * 1024 * 1024
 MAX_MANIFEST = 1024 * 1024
 MAX_VERSIONS = 256
 DIGEST = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
-FORMATS = frozenset({"pdf", "docx", "markdown", "json"})
+FORMATS = frozenset({"pdf", "doc", "docx", "html", "link", "form", "markdown", "json"})
 SOURCE_FORMATS = frozenset({"yaml", "json"})
 KEYS = frozenset({"schema", "revision", "job_ref", "profile_ref", "format",
                   "artifact_sha256", "preview_sha256", "source_sha256", "design_sha256",

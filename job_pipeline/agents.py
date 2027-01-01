@@ -13,6 +13,8 @@ from .discovery_fallback import direct_application_domain
 from .integrations.browser_use_runner import build_form_answer_catalog
 from .jobs import Job, normalize_webclaw_job, validate_job
 from .matching import MatchResult
+from .posting_formats import job_reference, prepare_packet, write_prepared_packet, FormatError
+from .util import canonical_url
 from .tailoring import build_tailoring_plan
 from .util import normalize_space, read_json, utc_now, write_json
 from .webclaw import WebClawClient, WebClawError
@@ -474,6 +476,7 @@ class ApplicationAgent:
         resume_path: Path | None,
         packet_dir: Path,
         handoff: dict[str, Any] | None = None,
+        format_context: dict[str, Any] | None = None,
     ) -> ApplicationDraft:
         """Write one private, review-required packet without inventing missing answers."""
         contact = dict(application_profile.get("contact", {}))
@@ -489,7 +492,16 @@ class ApplicationAgent:
         for field_name in self.required_eligibility_fields:
             if eligibility.get(field_name) is None:
                 unresolved.append(f"eligibility.{field_name}")
-        if resume_path is None or not resume_path.exists():
+        format_ref = job_reference(job.id, canonical_url(job.url))
+        try:
+            format_record = prepare_packet(format_ref, format_context, resume_path)
+        except FormatError:
+            format_record = prepare_packet(format_ref, None)
+            format_record = {**format_record, "state": "held", "reason": "format_context_invalid", "selection_ref": None}
+        if format_context is not None and format_record["state"] != "ready_for_review":
+            unresolved.append("resume_format_confirmation")
+        online_payload = format_record["state"] == "ready_for_review" and format_record["chosen_format"] in ("link", "form")
+        if not online_payload and (resume_path is None or not resume_path.exists()):
             unresolved.append("resume_file")
 
         tailoring_plan = dict(analysis.tailoring or {})
@@ -523,6 +535,8 @@ class ApplicationAgent:
                 "standard_answers": standard_answers,
             }),
             "agent_b_handoff": dict(handoff or {}),
+            "resume_format": format_record,
+            "resume_format_receipts": [],
             "match": {
                 "score": analysis.score,
                 "recommendation": analysis.recommendation,
@@ -543,7 +557,7 @@ class ApplicationAgent:
             "prepared_at": utc_now(),
         }
         packet_path = packet_dir / f"{job.id}.json"
-        write_json(packet_path, packet)
+        packet = write_prepared_packet(packet_path, packet)
         answered_fields = [
             *[f"contact.{key}" for key, value in contact.items() if value not in (None, "")],
             *[f"links.{key}" for key, value in links.items() if value not in (None, "")],
