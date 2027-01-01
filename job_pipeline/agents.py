@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
+import tempfile
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -13,7 +15,7 @@ from .discovery_fallback import direct_application_domain
 from .integrations.browser_use_runner import build_form_answer_catalog
 from .jobs import Job, normalize_webclaw_job, validate_job
 from .matching import MatchResult
-from .tailoring import build_tailoring_plan
+from .tailoring import build_tailoring_plan, candidate_bullets
 from .util import normalize_space, read_json, utc_now, write_json
 from .webclaw import WebClawClient, WebClawError
 
@@ -434,12 +436,14 @@ class ApplicationDraft:
     unresolved_questions: list[str]
     tailoring_notes: list[str]
     prepared_at: str
+    highlights_path: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize Agent C's preparation status without packet contents."""
         return {
             "status": self.status,
             "packet_path": self.packet_path,
+            "highlights_path": self.highlights_path,
             "answered_fields": self.answered_fields,
             "unresolved_questions": self.unresolved_questions,
             "tailoring_notes": self.tailoring_notes,
@@ -492,12 +496,36 @@ class ApplicationAgent:
         if resume_path is None or not resume_path.exists():
             unresolved.append("resume_file")
 
+        # Rebuild even for persisted reviews created before the current editorial rules.
+        # Only the original evidence enters the document. Review notes stay in the packet.
+        names = tuple(
+            value for key in ("first_name", "last_name")
+            if isinstance(value := contact.get(key), str) and re.search(r"[-‐‑‒–—]", value)
+        )
+        bullets = candidate_bullets(analysis.matched_evidence, exact=names)
         tailoring_plan = dict(analysis.tailoring or {})
-        tailoring_notes = [
-            *list(tailoring_plan.get("summary_focus", []))[:2],
-            *list(tailoring_plan.get("evidence_bullets", []))[:2],
-            "Use only documented resume evidence; do not add unstated credentials or results.",
-        ]
+        tailoring_plan.update(summary_focus=bullets[:2], evidence_bullets=bullets)
+        tailoring_notes = [*bullets[:2], "Lead with specific achievements from the candidate's record."]
+        highlights_path = ""
+        if bullets:
+            document = "Professional highlights\n\n" + "".join(f"• {item}\n" for item in bullets)
+            # An opaque name keeps personal details out of paths. A revised draft
+            # gets a fresh path so the packet cannot refer to a stale copy.
+            digest = hashlib.sha256(document.encode("utf-8")).hexdigest()[:20]
+            output = packet_dir / f"Highlights_{digest}.txt"
+            output.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                with output.open("x", encoding="utf-8", newline="\n") as handle:
+                    handle.write(document)
+            except FileExistsError:
+                # Keep any local edits intact and never link a different document.
+                if output.read_bytes() != document.encode("utf-8"):
+                    with tempfile.NamedTemporaryFile(
+                        dir=packet_dir, prefix="Highlights_", suffix=".txt", delete=False
+                    ) as handle:
+                        handle.write(document.encode("utf-8"))
+                        output = Path(handle.name)
+            highlights_path = str(output)
         packet = {
             "schema_version": 2,
             "job": {
@@ -534,6 +562,7 @@ class ApplicationAgent:
                 "matched_evidence": analysis.matched_evidence,
                 "gaps": analysis.gaps,
             },
+            "highlights_path": highlights_path,
             "tailoring_plan": tailoring_plan,
             "tailoring_notes": tailoring_notes,
             "unresolved_questions": unresolved,
@@ -554,6 +583,7 @@ class ApplicationAgent:
         return ApplicationDraft(
             status="needs_information" if unresolved else "awaiting_review",
             packet_path=str(packet_path),
+            highlights_path=highlights_path,
             answered_fields=answered_fields,
             unresolved_questions=unresolved,
             tailoring_notes=tailoring_notes,

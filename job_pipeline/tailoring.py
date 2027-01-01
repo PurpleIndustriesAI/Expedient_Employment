@@ -4,9 +4,36 @@ from __future__ import annotations
 
 from typing import Any
 
+from .candidate_prose import candidate_prose, withheld_credential
 from .jobs import Job
 from .matching import MatchResult
 from .util import normalize_term, normalize_space, unique_preserving_order
+
+
+DOCUMENT_INSTRUCTIONS = (
+    "For resumes, cover letters, application narratives and employer messages, "
+    "lead with specific achievements supported by the candidate's evidence. "
+    "Describe coursework by subject. Keep work locations under experience. "
+    "Keep private doubts, missing qualifications, editorial notes and defensive labels "
+    "out of employer copy. Preserve factual limits, estimates, exact names, identifiers "
+    "and contact details. Use short sentences, real bullets, and the word to for ranges. "
+    "Rephrase compounds naturally. Use no hyphens or dash characters in authored prose. "
+    "Return each employer document as plain text inside <candidate_document> and "
+    "</candidate_document>. Keep commentary outside those tags. "
+    "Leave source records, required form answers and private reviews separate and accurate."
+)
+
+
+def candidate_bullets(evidence: list[str], *, exact: tuple[str, ...] = ()) -> list[str]:
+    """Build copy only from candidate evidence. Never promote an ATS suggestion or gap."""
+    lines = (
+        line.strip().removeprefix("•").strip()
+        for index, item in enumerate(evidence) if isinstance(item, str)
+        if index + 1 == len(evidence) or not isinstance(evidence[index+1], str)
+        or not withheld_credential(item, evidence[index+1])
+        for line in candidate_prose(item, exact=exact).splitlines()
+    )
+    return unique_preserving_order(lines)[:5]
 
 
 def _is_documented(keyword: str, match: MatchResult) -> bool:
@@ -53,15 +80,13 @@ def build_tailoring_plan(
         for value in external.get("recommendations", [])
         if normalize_space(str(value))
     ]
+    bullets = candidate_bullets(match.matched_evidence)
     return {
         "schema_version": 1,
         "target_title": job.title,
-        "summary_focus": [
-            f"Lead with documented experience most relevant to {job.title}.",
-            *match.matched_evidence[:2],
-        ],
+        "summary_focus": bullets[:2],
         "priority_keywords_supported_by_resume": priority_keywords,
-        "evidence_bullets": match.matched_evidence[:5],
+        "evidence_bullets": bullets,
         "gaps_to_address_truthfully": match.gaps[:8],
         "external_recommendations_for_review": recommendations[:8],
         "do_not_add_without_resume_evidence": unsupported[:12],

@@ -1,5 +1,7 @@
 # Expedient Employment
 
+[Candidate document rules and examples](docs/Candidate_Prose/README.md)
+
 [![Python](https://img.shields.io/badge/python-3.10%2B-15324a)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-cc8b19)](LICENSE)
 

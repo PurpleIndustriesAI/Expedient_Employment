@@ -24,6 +24,8 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Protocol, Sequence
 from urllib.parse import urlsplit
 
+from .candidate_prose import candidate_prose
+from .tailoring import DOCUMENT_INSTRUCTIONS
 from .tool_broker import (
     ApprovalRequiredError,
     ToolBroker,
@@ -40,6 +42,43 @@ MAX_ATTACHMENTS_PER_MESSAGE = 5
 MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 MAX_CONVERSATION_ATTACHMENT_BYTES = 40 * 1024 * 1024
 ALLOWED_IMAGE_MIME_TYPES = frozenset({"image/png", "image/jpeg", "image/webp", "image/gif"})
+
+
+_DRAFT_REQUEST = re.compile(
+    r"\b(?:write|rewrite|revise|edit|compose|draft|generate|create|tailor|improve|prepare|make)\b"
+    r".{0,96}?\b(?:r[eé]sum[eé]|cv|cover letter|application (?:letter|narrative)|"
+    r"professional summary|recruiter (?:message|email)|thank you (?:note|letter))\b",
+    re.I | re.S,
+)
+_DOCUMENT_TAG = re.compile(r"</?candidate_document>", re.I)
+
+
+def _document_reply(request: str, response: str) -> str:
+    """Clean only employer drafts. Keep private analysis and form responses intact."""
+    # A provider may answer directly instead of using the requested delimiters.
+    # Never append outside review text when a document boundary is present.
+    review = "Please confirm the candidate facts for this draft."
+    if re.search(r"</?candidate_document\b", response, re.I):
+        documents = []
+        start = None
+        for tag in _DOCUMENT_TAG.finditer(response):
+            if tag[0].startswith("</"):
+                if start is None:
+                    return review
+                documents.append(response[start:tag.start()])
+                start = None
+            elif start is None:
+                start = tag.end()
+            else:
+                return review
+        if start is not None:
+            return review
+    elif _DRAFT_REQUEST.search(request):
+        documents = [response]
+    else:
+        return response
+    drafts = [candidate_prose(document.strip()).strip() for document in documents]
+    return "\n\n".join(draft for draft in drafts if draft) or review
 
 
 class AssistantError(RuntimeError):
@@ -1027,7 +1066,7 @@ class ConversationService:
             self._event(conversation_id, message.id, "message_start", {})
             request = AssistantRequest(
                 model=conversation.model,
-                messages=self._history(message),
+                messages=({"role": "system", "content": DOCUMENT_INSTRUCTIONS}, *self._history(message)),
                 tools=tuple(self.broker.list_tools()),
                 attachments=tuple(self.attachments(message.id)),
                 allow_image_upload=conversation.allow_image_upload,
@@ -1039,7 +1078,7 @@ class ConversationService:
                         return self.message(message.id)
                     response = provider.complete(request)
                     if not response.tool_calls:
-                        self._assistant_reply(message, response.content)
+                        self._assistant_reply(message, _document_reply(message.content, response.content))
                         self._set_status(message.id, "completed")
                         self._event(conversation_id, message.id, "message_complete", {})
                         return self.message(message.id)
