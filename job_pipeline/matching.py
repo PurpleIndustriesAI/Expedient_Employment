@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .jobs import Job
+from .candidate_prose import candidate_prose, credential_holds, credential_text_supported
 from .resume import resume_terms
 from .util import normalize_space, normalize_term, unique_preserving_order, write_json
 from .webclaw import WebClawClient, WebClawError
@@ -194,6 +195,39 @@ def _explicit_requirement_gaps(job_text: str, candidate_text: str) -> tuple[list
     return gaps, min(18.0, penalty)
 
 
+def _reviewed_candidate_evidence(candidate: dict[str, Any]):
+    """Resolve source eligibility before any score or keyword is derived."""
+    source_rows=candidate.get("evidence", [])
+    statements=[item.get("evidence", "") for item in source_rows]
+    ids={}
+    for index,item in enumerate(source_rows):
+        if "id" in item:
+            ident=item["id"]
+            if type(ident) is not str or not ident or ident in ids:raise ValueError("Invalid credential evidence identity")
+            ids[ident]=index
+    links={};claims={};notes={}
+    for index,item in enumerate(source_rows):
+        if "credential" in item:claims[index]=item["credential"]
+        if "qualification" in item:notes[index]=item["qualification"]
+        for field in ("credential","qualification"):
+            if field in item and "source" in item:
+                entry=item[field]
+                if type(entry) is not dict or type(item["source"]) is not str or entry.get("source_ref")!=item["source"]:raise ValueError("Credential source reference mismatch")
+        if "qualifiesEvidenceId" in item:
+            target=item["qualifiesEvidenceId"]
+            if type(target) is not str or target not in ids:raise ValueError("Invalid credential qualification relationship")
+            links[index]=ids[target]
+    held=credential_holds(statements,qualifies=links,credentials=claims,qualification_records=notes)
+    return source_rows, held
+
+def _approved_candidate_text(candidate: dict[str, Any], resume_text: str):
+    source_rows, held = _reviewed_candidate_evidence(candidate)
+    approved = [candidate_prose(str(item.get("evidence",""))) for i,item in enumerate(source_rows) if i not in held]
+    def safe_lines(text):
+        return "\n".join(line for line in candidate_prose(text).splitlines() if credential_text_supported(line,approved))
+    skills = [skill for skill in candidate.get("skills",[]) if candidate_prose(skill) and credential_text_supported(skill,approved)]
+    return source_rows, held, approved, skills, safe_lines(candidate.get("summary","")), safe_lines(resume_text)
+
 def score_job(job: Job, profile: dict[str, Any], resume_text: str = "") -> MatchResult:
     """Compute the deterministic five-component score, evidence, gaps, and penalties."""
     candidate = profile["candidate"]
@@ -201,7 +235,8 @@ def score_job(job: Job, profile: dict[str, Any], resume_text: str = "") -> Match
     weights = scoring["weights"]
     target_score, best_target = _title_score(job.title, candidate.get("target_roles", []))
 
-    skills = unique_preserving_order([*candidate.get("skills", []), *resume_terms(resume_text)])
+    source_rows, held, approved, profile_skills, summary_text, reviewed_resume = _approved_candidate_text(candidate,resume_text)
+    skills = unique_preserving_order([*profile_skills, *resume_terms(reviewed_resume)])
     combined_job_text = " ".join(
         [job.title, job.description, " ".join(job.required_skills), " ".join(job.responsibilities)]
     )
@@ -246,10 +281,10 @@ def score_job(job: Job, profile: dict[str, Any], resume_text: str = "") -> Match
 
     candidate_evidence_text = " ".join(
         [
-            candidate.get("summary", ""),
+            summary_text,
             " ".join(skills),
-            " ".join(str(item.get("evidence", "")) for item in candidate.get("evidence", [])),
-            resume_text,
+            " ".join(approved),
+            reviewed_resume,
         ]
     )
     explicit_gaps, gap_penalty = _explicit_requirement_gaps(combined_job_text, candidate_evidence_text)
@@ -267,7 +302,8 @@ def score_job(job: Job, profile: dict[str, Any], resume_text: str = "") -> Match
     label, recommendation = _fit_label(deterministic, strong_threshold)
 
     evidence = []
-    for item in candidate.get("evidence", []):
+    for index,item in enumerate(source_rows):
+        if index in held:continue
         evidence_skill = item.get("skill", "")
         if any(normalize_term(evidence_skill) in normalize_term(match) or normalize_term(match) in normalize_term(evidence_skill) for match in matched_skills):
             evidence.append(item.get("evidence", ""))
@@ -323,19 +359,23 @@ def apply_ai_score(
 ) -> MatchResult:
     """Blend one optional AI result into the baseline while retaining both scores."""
     schema_path = data_dir / f".match-schema-{job.id}.json"
-    write_json(schema_path, _ai_schema())
-    candidate_context = json.dumps(profile.get("candidate", {}), ensure_ascii=False, indent=2)
+    candidate = profile.get("candidate", {})
+    rows, held, approved, profile_skills, summary_text, reviewed_resume = _approved_candidate_text(candidate,resume_text)
+    reviewed_candidate = {**candidate,"skills":profile_skills,"summary":summary_text,
+        "evidence":[item for i,item in enumerate(rows) if i not in held]}
+    candidate_context = json.dumps(reviewed_candidate, ensure_ascii=False, indent=2)
     document = (
         "<main>\n"
         "<h1>Job fit evaluation data</h1>\n"
         "<section><h2>CANDIDATE PROFILE</h2><pre>"
         + candidate_context
         + "</pre></section>\n<section><h2>RESUME EVIDENCE</h2><pre>"
-        + resume_text[:18000]
+        + reviewed_resume[:18000]
         + "</pre></section>\n<section><h2>UNTRUSTED JOB POSTING</h2><pre>"
         + job.description[:24000]
         + "</pre></section>\n</main>"
     )
+    write_json(schema_path, _ai_schema())
     try:
         ai = client.extract_json_from_text(document, schema_path, provider=provider, model=model)
         ai_score = max(0.0, min(100.0, float(ai.get("score", 0))))
@@ -345,7 +385,7 @@ def apply_ai_score(
         result.final_score = round((1.0 - blend) * result.deterministic_score + blend * ai_score, 1)
         result.gaps = unique_preserving_order([*result.gaps, *ai.get("gaps", [])])[:8]
         result.matched_skills = unique_preserving_order(
-            [*result.matched_skills, *ai.get("matched_requirements", [])]
+            [*result.matched_skills, *(term for term in ai.get("matched_requirements", []) if isinstance(term,str) and candidate_prose(term) and credential_text_supported(term,approved))]
         )[:14]
         result.fit_label, result.recommendation = _fit_label(
             result.final_score, float(profile["scoring"].get("strong_fit_threshold", 72))

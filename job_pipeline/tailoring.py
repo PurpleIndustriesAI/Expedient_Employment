@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .candidate_prose import candidate_prose, withheld_credential
+from .candidate_prose import candidate_prose, credential_holds, credential_claim_units, credential_text_supported
 from .jobs import Job
 from .matching import MatchResult
 from .util import normalize_term, normalize_space, unique_preserving_order
@@ -14,6 +14,8 @@ DOCUMENT_INSTRUCTIONS = (
     "For resumes, cover letters, application narratives and employer messages, "
     "lead with specific achievements supported by the candidate's evidence. "
     "Describe coursework by subject. Keep work locations under experience. "
+    "Treat credential award status and source evidence separately; only a supported earned award may appear. "
+    "Keep pending, failed, unissued or uncertain award states in private source review. "
     "Keep private doubts, missing qualifications, editorial notes and defensive labels "
     "out of employer copy. Preserve factual limits, estimates, exact names, identifiers "
     "and contact details. Use short sentences, real bullets, and the word to for ranges. "
@@ -24,19 +26,22 @@ DOCUMENT_INSTRUCTIONS = (
 )
 
 
-def candidate_bullets(evidence: list[str], *, exact: tuple[str, ...] = ()) -> list[str]:
+def candidate_bullets(evidence: list[str], *, exact: tuple[str, ...] = (), qualifies: dict[int, int] | None = None, credentials: dict[int, dict] | None = None, qualification_records: dict[int, dict] | None = None) -> list[str]:
     """Build copy only from candidate evidence. Never promote an ATS suggestion or gap."""
+    held = credential_holds(evidence, qualifies=qualifies, credentials=credentials, qualification_records=qualification_records)
     lines = (
         line.strip().removeprefix("•").strip()
         for index, item in enumerate(evidence) if isinstance(item, str)
-        if index + 1 == len(evidence) or not isinstance(evidence[index+1], str)
-        or not withheld_credential(item, evidence[index+1])
+        if index not in held
         for line in candidate_prose(item, exact=exact).splitlines()
     )
     return unique_preserving_order(lines)[:5]
 
 
 def _is_documented(keyword: str, match: MatchResult) -> bool:
+    if not candidate_prose(keyword):return False
+    if credential_claim_units(keyword):
+        return credential_text_supported(keyword, match.matched_evidence)
     needle = normalize_term(keyword)
     if not needle:
         return False
@@ -73,7 +78,7 @@ def build_tailoring_plan(
         if not _is_documented(value, match)
     ]
     priority_keywords = unique_preserving_order(
-        [*match.matched_skills[:10], *supported_suggestions]
+        [*(term for term in match.matched_skills[:10] if not credential_claim_units(term) or _is_documented(term,match)), *supported_suggestions]
     )
     recommendations = [
         normalize_space(str(value))
